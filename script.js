@@ -21,6 +21,16 @@ const PRODUCTS = [
   { id: 'bac-water', name: 'BAC Water', size: '3 ml', price: 9, purity: 'Research Grade', category: 'Accessories', description: 'Bacteriostatic water for peptide reconstitution research.', img: 'BAC 3ml vial.jpg' }
 ];
 
+function applyNadPhoto() {
+  if (!window.NAD_IMG) return;
+  const nadPhoto = PRODUCTS.find(function (p) { return p.id === 'nad-1000'; });
+  if (nadPhoto) nadPhoto.img = window.NAD_IMG;
+}
+
+if (!window.NAD_IMG) {
+  document.write('<script src="nad-photo.js?v=1"><\/script>');
+}
+
 let cart = JSON.parse(localStorage.getItem('ps_cart') || '[]');
 
 function enterSite() {
@@ -94,7 +104,10 @@ function addToCart(productId) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product) return;
   const existing = cart.find(item => item.id === productId);
-  if (existing) { existing.qty += 1; } else { cart.push({ ...product, qty: 1 }); }
+  if (existing) { existing.qty += 1; } else {
+    const { img, ...rest } = product;
+    cart.push({ ...rest, qty: 1 });
+  }
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
 }
@@ -139,6 +152,7 @@ function toggleCart() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyNadPhoto();
   checkAge();
   renderProducts();
   updateCartUI();
