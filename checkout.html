@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Precision Sequence</title>
+  <meta name="description" content="Checkout for Precision Sequence research peptides.">
+  <link rel="icon" type="image/jpeg" href="precisionsequence logo.jpg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { colors: { forest: '#1B5E20', 'forest-dark': '#0D3B12', 'green-accent': '#4CAF50' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } }
+  </script>
+  <style>body, html { background: #ffffff !important; }</style>
+</head>
+<body class="bg-white text-gray-900 font-sans">
+  <div id="ageGate" class="fixed inset-0 bg-white z-[100] flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-xl p-8 max-w-md text-center shadow-xl">
+      <div class="text-3xl mb-3">⚠️</div>
+      <h2 class="text-xl font-bold mb-3">Age Verification Required</h2>
+      <p class="text-gray-600 mb-6 text-sm">This site contains products intended solely for laboratory research. You must be 21 or older to enter.</p>
+      <button onclick="enterSite()" class="w-full bg-forest hover:bg-forest-dark text-white font-semibold py-3 rounded-lg">I AM 21 OR OLDER</button>
+      <button onclick="window.location.href='https://google.com'" class="w-full mt-2 border border-gray-300 py-3 rounded-lg text-gray-700">I AM UNDER 21</button>
+    </div>
+  </div>
+  <header class="bg-forest-dark text-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 h-32 flex items-center justify-between">
+      <a href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 w-auto bg-white rounded px-2"></a>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a href="index.html" class="hover:text-green-accent">Home</a>
+        <a href="shop.html" class="hover:text-green-accent">Shop All Peptides</a>
+        <a href="quality.html" class="hover:text-green-accent">Quality</a>
+        <a href="about.html" class="hover:text-green-accent">About</a>
+        <a href="contact.html" class="hover:text-green-accent">Contact</a>
+      </nav>
+      <a href="checkout.html" class="text-sm font-semibold text-green-accent">Checkout</a>
+    </div>
+  </header>
+  <main class="py-10 px-4 bg-white">
+    <div id="checkoutApp" class="max-w-3xl mx-auto">
+      <h1 class="text-3xl font-bold">Checkout</h1>
+      <p class="mt-2 text-gray-500 max-w-xl">Enter a salesperson code for that desk’s price. Leave it blank to keep the listed price.</p>
+      <form class="mt-6 flex flex-col sm:flex-row gap-2" onsubmit="event.preventDefault(); applyDeskCode();">
+        <label class="sr-only" for="deskCode">Salesperson code</label>
+        <input id="deskCode" autocomplete="off" placeholder="Salesperson code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase">
+        <button type="submit" class="bg-forest text-white font-semibold px-5 py-3 rounded-lg">Apply code</button>
+      </form>
+      <p id="deskNote" class="mt-2 text-sm text-forest"></p>
+      <div id="deskStatus" class="mt-3"></div>
+      <div id="checkoutLines" class="mt-6 bg-white border border-gray-200 rounded-xl px-4"></div>
+      <div id="checkoutSummary" class="mt-4"></div>
+    </div>
+  </main>
+  <section class="py-4 px-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white">
+    <strong>RESEARCH USE ONLY.</strong> Not for human or animal consumption. Not FDA-approved. 21+
+  </section>
+  <footer class="bg-forest-dark text-white py-8 px-4">
+    <div class="max-w-7xl mx-auto text-center text-sm">
+      <img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 mx-auto mb-3 bg-white rounded px-2">
+      <p class="text-gray-300 text-xs">© 2026 Precision Sequence. Research use only.</p>
+    </div>
+  </footer>
+  <script src="script.js?v=20261201"></script>
+</body>
+</html>

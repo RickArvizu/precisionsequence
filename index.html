@@ -144,11 +144,11 @@
       <div class="flex justify-between mb-4"><h3 class="font-bold">Cart</h3><button onclick="toggleCart()" class="text-2xl">×</button></div>
       <div id="cartItems" class="mb-4"></div>
       <div class="border-t pt-4"><div class="flex justify-between mb-3"><span>Subtotal</span><span id="cartTotal" class="font-semibold">$0.00</span></div>
-      <button class="w-full bg-forest text-white py-3 rounded-lg">Checkout (Demo)</button></div>
+      <button type="button" onclick="goCheckout()" class="w-full bg-forest text-white py-3 rounded-lg">Checkout</button><p id="cartNote" class="text-sm text-red-700 mt-2"></p></div>
     </div>
   </div>
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
 
-  <script src="script.js?v=20261130"></script>
+  <script src="script.js?v=20261201"></script>
 </body>
 </html>

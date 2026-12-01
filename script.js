@@ -158,4 +158,164 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartUI();
   if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
   if (document.getElementById('productDetail')) renderProductPage();
+  if (document.getElementById('checkoutApp')) renderCheckout();
 });
+
+function goCheckout() {
+  if (!cart.length) {
+    const note = document.getElementById('cartNote');
+    if (note) note.textContent = 'Add a product before checkout.';
+    return;
+  }
+  const note = document.getElementById('cartNote');
+  if (note) note.textContent = '';
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
+  window.location.href = 'checkout.html';
+}
+
+const CLIENT_PRICES = {
+  'retatrutide-10': 90,
+  'retatrutide-30': 210,
+  'nad-1000': 75,
+  'klow-80': 145,
+  'cjc-ipa': 80,
+  'ghk-cu-100': 40,
+  'mots-c-40': 64,
+  '5-amino-1mq': 40,
+  tesamorelin: 108,
+  dsip: 65,
+  'wolverine-20': 85,
+  epithalon: 45,
+  ipamorelin: 55,
+  glutathione: 45,
+  selank: 55,
+  semax: 60,
+  'kisspeptin-10': 75,
+  'bac-water': 5
+};
+
+const DESKS = {
+  ASHLEY1218: { label: 'Ashley', prices: CLIENT_PRICES },
+  KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES }
+};
+
+let appliedDesk = null;
+
+function cleanDeskCode(raw) {
+  return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function money(n) {
+  return `$${Number(n).toFixed(2)}`;
+}
+
+function applyDeskCode() {
+  const input = document.getElementById('deskCode');
+  const note = document.getElementById('deskNote');
+  const code = cleanDeskCode(input && input.value);
+  const desk = DESKS[code];
+  if (!desk) {
+    appliedDesk = null;
+    sessionStorage.removeItem('ps_desk');
+    if (note) note.textContent = code ? 'That code is not active.' : 'Enter a salesperson code, or continue at the listed price.';
+    renderCheckout();
+    return;
+  }
+  appliedDesk = { code, label: desk.label, prices: desk.prices };
+  sessionStorage.setItem('ps_desk', code);
+  if (note) note.textContent = '';
+  renderCheckout();
+}
+
+function clearDeskCode() {
+  appliedDesk = null;
+  sessionStorage.removeItem('ps_desk');
+  const input = document.getElementById('deskCode');
+  if (input) input.value = '';
+  renderCheckout();
+}
+
+function lineUnit(item) {
+  if (!appliedDesk) return item.price;
+  const client = appliedDesk.prices[item.id];
+  return client != null ? client : item.price;
+}
+
+function renderCheckout() {
+  const linesEl = document.getElementById('checkoutLines');
+  const summaryEl = document.getElementById('checkoutSummary');
+  const deskEl = document.getElementById('deskStatus');
+  if (!linesEl || !summaryEl) return;
+  if (!appliedDesk) {
+    const saved = sessionStorage.getItem('ps_desk');
+    if (saved && DESKS[saved]) {
+      appliedDesk = { code: saved, label: DESKS[saved].label, prices: DESKS[saved].prices };
+    }
+  }
+  if (deskEl) {
+    deskEl.innerHTML = appliedDesk
+      ? `<p class="rounded-lg bg-green-50 text-forest px-3 py-3 text-sm">${appliedDesk.label}'s price list is on. <button type="button" class="underline" onclick="clearDeskCode()">Remove</button></p>`
+      : '';
+  }
+  if (!cart.length) {
+    linesEl.innerHTML = '<p class="text-gray-600">Your cart is empty. <a href="shop.html" class="text-forest font-semibold">Return to the shop</a>.</p>';
+    summaryEl.innerHTML = '';
+    return;
+  }
+  let retail = 0;
+  let due = 0;
+  linesEl.innerHTML = cart.map((item) => {
+    const unit = lineUnit(item);
+    retail += item.price * item.qty;
+    due += unit * item.qty;
+    const was = unit < item.price ? `<p class="text-xs text-gray-400 line-through">${money(item.price)}</p>` : '';
+    return `<div class="flex items-center justify-between py-3 border-b border-gray-100">
+      <div><p class="font-medium">${item.name}</p><p class="text-xs text-gray-500">${item.size} × ${item.qty}</p></div>
+      <div class="text-right">${was}<p class="font-semibold">${money(unit * item.qty)}</p></div>
+    </div>`;
+  }).join('');
+  const savings = retail - due;
+  summaryEl.innerHTML = `
+    ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
+    <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
+    <div class="flex justify-between text-lg font-bold mt-2"><span>Due</span><span>${money(due)}</span></div>
+    <button type="button" onclick="placeSiteOrder()" class="mt-4 w-full bg-forest hover:bg-forest-dark text-white font-semibold py-3 rounded-lg">Place research order</button>
+    <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
+  `;
+}
+
+function placeSiteOrder() {
+  if (!cart.length) return;
+  const items = cart.map((item) => ({
+    id: item.id,
+    name: item.name,
+    size: item.size,
+    qty: item.qty,
+    unit: lineUnit(item)
+  }));
+  const total = items.reduce((sum, item) => sum + item.unit * item.qty, 0);
+  const order = {
+    id: String(Date.now()).slice(-6),
+    at: new Date().toISOString(),
+    desk: appliedDesk ? appliedDesk.label : null,
+    items,
+    total
+  };
+  const orders = JSON.parse(localStorage.getItem('ps_orders') || '[]');
+  orders.push(order);
+  localStorage.setItem('ps_orders', JSON.stringify(orders));
+  cart = [];
+  localStorage.setItem('ps_cart', '[]');
+  updateCartUI();
+  const root = document.getElementById('checkoutApp');
+  if (!root) return;
+  root.innerHTML = `
+    <div class="max-w-lg">
+      <p class="text-xs font-semibold uppercase tracking-wide text-forest">Order recorded</p>
+      <h1 class="text-3xl font-bold mt-2">#${order.id}</h1>
+      <p class="mt-3 text-gray-600">${order.desk ? `Client pricing from ${order.desk} is locked on this order.` : 'This order uses the listed price.'} No payment was collected. This is the research checkout record.</p>
+      <p class="mt-4 text-lg font-semibold">Total ${money(order.total)}</p>
+      <a href="shop.html" class="inline-block mt-6 bg-forest text-white font-semibold px-5 py-3 rounded-lg">Back to shop</a>
+    </div>
+  `;
+}
