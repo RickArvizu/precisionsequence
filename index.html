@@ -143,12 +143,29 @@
     <div class="p-5">
       <div class="flex justify-between mb-4"><h3 class="font-bold">Cart</h3><button onclick="toggleCart()" class="text-2xl">×</button></div>
       <div id="cartItems" class="mb-4"></div>
-      <div class="border-t pt-4"><div class="flex justify-between mb-3"><span>Subtotal</span><span id="cartTotal" class="font-semibold">$0.00</span></div>
-      <button type="button" onclick="goCheckout()" class="w-full bg-forest text-white py-3 rounded-lg">Checkout</button><p id="cartNote" class="text-sm text-red-700 mt-2"></p></div>
+      <div class="border-t pt-4">
+        <div class="flex justify-between mb-3"><span>Subtotal</span><span id="cartTotal" class="font-semibold">$0.00</span></div>
+        <button type="button" onclick="goCheckout()" class="w-full bg-forest text-white py-3 rounded-lg">Checkout</button>
+        <p id="cartNote" class="text-sm text-red-700 mt-2"></p>
+        
+        <!-- Accepted Payment Methods -->
+        <div class="mt-6 pt-4 border-t">
+          <p class="text-xs text-gray-500 mb-3 text-center">We accept</p>
+          <div class="flex flex-wrap justify-center items-center gap-2">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" class="h-6" title="Visa">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" class="h-6" title="Mastercard">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Discover_Card_logo.svg" alt="Discover" class="h-6" title="Discover">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg" alt="American Express" class="h-6" title="American Express">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/Apple_Pay_logo.svg" alt="Apple Pay" class="h-6" title="Apple Pay">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Google_Pay_Logo.svg" alt="Google Pay" class="h-6" title="Google Pay">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/1/1f/Afterpay_logo.svg" alt="Afterpay" class="h-6" title="Afterpay">
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
 
-  <script src="script.js?v=20261201"></script>
+  <script src="script.js?v=20261205"></script>
 </body>
 </html>
