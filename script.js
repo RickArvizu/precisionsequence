@@ -279,43 +279,7 @@ function renderCheckout() {
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
     <div class="flex justify-between text-lg font-bold mt-2"><span>Due</span><span>${money(due)}</span></div>
-    <button type="button" onclick="placeSiteOrder()" class="mt-4 w-full bg-forest hover:bg-forest-dark text-white font-semibold py-3 rounded-lg">Place research order</button>
+    <p class="mt-4 text-sm text-gray-600">Click <strong>Pay now</strong> below to complete payment with Square.</p>
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
-  `;
-}
-
-function placeSiteOrder() {
-  if (!cart.length) return;
-  const items = cart.map((item) => ({
-    id: item.id,
-    name: item.name,
-    size: item.size,
-    qty: item.qty,
-    unit: lineUnit(item)
-  }));
-  const total = items.reduce((sum, item) => sum + item.unit * item.qty, 0);
-  const order = {
-    id: String(Date.now()).slice(-6),
-    at: new Date().toISOString(),
-    desk: appliedDesk ? appliedDesk.label : null,
-    items,
-    total
-  };
-  const orders = JSON.parse(localStorage.getItem('ps_orders') || '[]');
-  orders.push(order);
-  localStorage.setItem('ps_orders', JSON.stringify(orders));
-  cart = [];
-  localStorage.setItem('ps_cart', '[]');
-  updateCartUI();
-  const root = document.getElementById('checkoutApp');
-  if (!root) return;
-  root.innerHTML = `
-    <div class="max-w-lg">
-      <p class="text-xs font-semibold uppercase tracking-wide text-forest">Order recorded</p>
-      <h1 class="text-3xl font-bold mt-2">#${order.id}</h1>
-      <p class="mt-3 text-gray-600">${order.desk ? `Client pricing from ${order.desk} is locked on this order.` : 'This order uses the listed price.'} No payment was collected. This is the research checkout record.</p>
-      <p class="mt-4 text-lg font-semibold">Total ${money(order.total)}</p>
-      <a href="shop.html" class="inline-block mt-6 bg-forest text-white font-semibold px-5 py-3 rounded-lg">Back to shop</a>
-    </div>
   `;
 }
