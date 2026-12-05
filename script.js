@@ -245,6 +245,7 @@ function renderCheckout() {
   const linesEl = document.getElementById('checkoutLines');
   const summaryEl = document.getElementById('checkoutSummary');
   const deskEl = document.getElementById('deskStatus');
+  const squareTotalEl = document.getElementById('squarePayTotal');
   if (!linesEl || !summaryEl) return;
   if (!appliedDesk) {
     const saved = sessionStorage.getItem('ps_desk');
@@ -260,6 +261,7 @@ function renderCheckout() {
   if (!cart.length) {
     linesEl.innerHTML = '<p class="text-gray-600">Your cart is empty. <a href="shop.html" class="text-forest font-semibold">Return to the shop</a>.</p>';
     summaryEl.innerHTML = '';
+    if (squareTotalEl) squareTotalEl.textContent = '$0.00';
     return;
   }
   let retail = 0;
@@ -279,7 +281,8 @@ function renderCheckout() {
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
     <div class="flex justify-between text-lg font-bold mt-2"><span>Due</span><span>${money(due)}</span></div>
-    <p class="mt-4 text-sm text-gray-600">Click <strong>Pay now</strong> below to complete payment with Square.</p>
+    <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
   `;
+  if (squareTotalEl) squareTotalEl.textContent = money(due);
 }
