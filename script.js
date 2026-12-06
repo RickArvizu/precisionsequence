@@ -50,22 +50,26 @@ function renderProducts(containerId = 'productGrid', limit = 8) {
   const container = document.getElementById(containerId);
   if (!container) return;
   const productsToShow = limit ? PRODUCTS.slice(0, limit) : PRODUCTS;
+  const isShop = containerId === 'allProducts';
   container.innerHTML = productsToShow.map(p => `
-    <a href="product.html?id=${p.id}" class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-forest transition">
-      <div class="bg-white flex items-center justify-center p-4 h-56">
+    <div class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-forest transition">
+      <a href="product.html?id=${p.id}" class="bg-white flex items-center justify-center p-4 h-56">
         <img src="${p.img}" alt="${p.name}" class="h-full object-contain" onerror="this.src='vial-nad.jpg'">
-      </div>
+      </a>
       <div class="p-4 flex flex-col flex-1 bg-white border-t border-gray-100">
         <span class="text-[10px] font-semibold uppercase tracking-wide text-forest mb-1">${p.category}</span>
-        <h3 class="font-semibold text-base mb-1 text-gray-900">${p.name}</h3>
+        <a href="product.html?id=${p.id}" class="font-semibold text-base mb-1 text-gray-900 hover:text-forest">${p.name}</a>
         <p class="text-xs text-gray-500 mb-2">${p.size} • ${p.purity}</p>
         <p class="text-xs text-gray-500 mb-3 flex-1 line-clamp-2">${p.description}</p>
         <div class="flex items-center justify-between mt-auto">
           <span class="text-lg font-bold text-gray-900">$${p.price.toFixed(2)}</span>
-          <span class="bg-forest text-white text-xs font-semibold px-3 py-2 rounded-lg">View</span>
+          ${isShop
+            ? `<button type="button" onclick="addToCart('${p.id}')" class="bg-forest text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-forest-dark">Add to Cart</button>`
+            : `<a href="product.html?id=${p.id}" class="bg-forest text-white text-xs font-semibold px-3 py-2 rounded-lg">View</a>`
+          }
         </div>
       </div>
-    </a>
+    </div>
   `).join('');
 }
 
@@ -112,6 +116,11 @@ function addToCart(productId) {
   }
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
+  // Briefly open cart to show it was added
+  const sidebar = document.getElementById('cartSidebar');
+  if (sidebar && sidebar.classList.contains('translate-x-full')) {
+    toggleCart();
+  }
 }
 
 function updateCartUI() {
