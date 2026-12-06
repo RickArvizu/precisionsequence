@@ -39,7 +39,7 @@
   <main class="py-10 px-4 bg-white">
     <div id="checkoutApp" class="max-w-3xl mx-auto">
       <h1 class="text-3xl font-bold">Checkout</h1>
-      <p class="mt-2 text-gray-500 max-w-xl">Enter a promo code for special pricing. Leave it blank to keep the listed price.</p>
+      <p class="mt-2 text-gray-500 max-w-xl">Enter a promo code for special pricing. Leave it blank to keep the listed price. All shipments from Texas.</p>
       <form class="mt-6 flex flex-col sm:flex-row gap-2" onsubmit="event.preventDefault(); applyDeskCode();">
         <label class="sr-only" for="deskCode">Promo code</label>
         <input id="deskCode" autocomplete="off" placeholder="Promo code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase">
@@ -53,6 +53,7 @@
       <!-- Delivery Method -->
       <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
         <h2 class="text-xl font-bold mb-4">Delivery Method</h2>
+        <p class="text-sm text-gray-500 mb-4">All shipments from Texas.</p>
         <div class="space-y-3">
           <label class="flex items-center gap-3">
             <input type="radio" name="deliveryMethod" value="standard" checked class="text-forest" onchange="updateDeliveryUI()">
@@ -143,12 +144,12 @@
     </div>
   </main>
   <section class="py-4 px-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white">
-    <strong>RESEARCH USE ONLY.</strong> Not for human or animal consumption. Not FDA-approved. 21+
+    <strong>RESEARCH USE ONLY.</strong> Not for human or animal consumption. Not FDA-approved. 21+ • All shipments from Texas
   </section>
   <footer class="bg-forest-dark text-white py-8 px-4">
     <div class="max-w-7xl mx-auto text-center text-sm">
       <img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 mx-auto mb-3 bg-white rounded px-2">
-      <p class="text-gray-300 text-xs">© 2026 Precision Sequence. Research use only.</p>
+      <p class="text-gray-300 text-xs">© 2026 Precision Sequence. Research use only. All shipments from Texas.</p>
     </div>
   </footer>
 
@@ -351,7 +352,7 @@
             from_name: 'Precision Sequence',
             email: addr.email,
             name: addr.name,
-            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nDelivery: ${deliveryLabel}${method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''}\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nAddress:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
+            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nDelivery: ${deliveryLabel}${method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''}\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nAddress:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nAll shipments from Texas.\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
           }),
         });
 
@@ -400,6 +401,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205aa"></script>
+  <script src="script.js?v=20261205ac"></script>
 </body>
 </html>
