@@ -229,32 +229,41 @@
 <script>
 (function() {
   const today = new Date();
-  const month = today.getMonth() + 1;
-  const day = today.getDate();
-  const isChristmas = (month === 12 && day <= 27);
-  const isNewYear = (month === 12 && day > 27) || (month === 1 && day <= 5);
-  
-  if (isChristmas || isNewYear) {
-    const banner = document.createElement('div');
-    banner.className = 'holiday-banner' + (isNewYear ? ' newyear' : '');
-    banner.innerHTML = isChristmas 
-      ? '🎄 Happy Holidays from Precision Sequence — Ships from Texas 🎄'
-      : '🎉 Happy New Year from Precision Sequence — Ships from Texas 🎉';
-    document.body.prepend(banner);
-    
-    // Subtle snow / confetti
-    if (isChristmas) {
-      for (let i = 0; i < 30; i++) {
-        const flake = document.createElement('div');
-        flake.className = 'snowflake';
-        flake.textContent = '❄';
-        flake.style.left = Math.random() * 100 + 'vw';
-        flake.style.animationDuration = (Math.random() * 10 + 8) + 's';
-        flake.style.animationDelay = Math.random() * 5 + 's';
-        flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
-        document.body.appendChild(flake);
-      }
-    }
+  const isChristmas = (today.getMonth() + 1 === 12 && today.getDate() <= 27);
+  if (!isChristmas) return;
+
+  const banner = document.createElement('div');
+  banner.className = 'holiday-banner';
+  banner.innerHTML = '🎄 Merry Christmas from Precision Sequence — Ships from Texas 🎄';
+  document.body.prepend(banner);
+
+  const items = [
+    { emoji: '🎄', cls: 'tree', style: 'left: 8px; top: 140px;' },
+    { emoji: '🎄', cls: 'tree', style: 'right: 8px; top: 140px;' },
+    { emoji: '🎅', cls: 'santa', style: 'left: 50%; top: 90px; margin-left: -32px;' },
+    { emoji: '⛄', cls: 'snowman', style: 'left: 20px; bottom: 30px;' },
+    { emoji: '⛄', cls: 'snowman', style: 'right: 20px; bottom: 30px;' },
+    { emoji: '🦌', cls: 'reindeer', style: 'top: 220px;' },
+    { emoji: '🦌', cls: 'reindeer', style: 'top: 300px; animation-delay: -5s;' }
+  ];
+
+  items.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'xmas-decoration ' + d.cls;
+    el.textContent = d.emoji;
+    el.style.cssText = d.style;
+    document.body.appendChild(el);
+  });
+
+  for (let i = 0; i < 60; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = '❄';
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
+    flake.style.animationDelay = Math.random() * 4 + 's';
+    flake.style.fontSize = (Math.random() * 18 + 14) + 'px';
+    document.body.appendChild(flake);
   }
 })();
 </script>
