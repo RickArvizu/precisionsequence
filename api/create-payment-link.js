@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { amountCents, description = 'Precision Sequence Research Order' } = req.body || {};
+  const { amountCents, description = 'Precision Sequence Research Order', lineItems = [] } = req.body || {};
 
   if (!amountCents || amountCents < 1) {
     return res.status(400).json({ error: 'Valid amountCents required' });
@@ -18,6 +18,48 @@ export default async function handler(req, res) {
 
   const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+  // Build order line items if provided
+  const orderLineItems = lineItems.map((item) => ({
+    name: item.name || 'Research Item',
+    quantity: String(item.qty || 1),
+    base_price_money: {
+      amount: Math.round(item.unitPriceCents || 0),
+      currency: 'USD',
+    },
+    note: item.size || undefined,
+  })).filter((item) => item.base_price_money.amount > 0);
+
+  const payload = {
+    idempotency_key: idempotencyKey,
+    checkout_options: {
+      ask_for_shipping_address: false,
+      accepted_payment_methods: {
+        apple_pay: true,
+        google_pay: true,
+        afterpay_clearpay: true,
+        cash_app_pay: true,
+      },
+    },
+  };
+
+  if (orderLineItems.length > 0) {
+    // Use order with line items so receipt is itemized
+    payload.order = {
+      location_id: locationId,
+      line_items: orderLineItems,
+    };
+  } else {
+    // Fallback to quick_pay
+    payload.quick_pay = {
+      name: description,
+      price_money: {
+        amount: Math.round(amountCents),
+        currency: 'USD',
+      },
+      location_id: locationId,
+    };
+  }
+
   try {
     const response = await fetch('https://connect.squareup.com/v2/online-checkout/payment-links', {
       method: 'POST',
@@ -26,26 +68,7 @@ export default async function handler(req, res) {
         'Authorization': `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        idempotency_key: idempotencyKey,
-        quick_pay: {
-          name: description,
-          price_money: {
-            amount: Math.round(amountCents),
-            currency: 'USD',
-          },
-          location_id: locationId,
-        },
-        checkout_options: {
-          ask_for_shipping_address: false,
-          accepted_payment_methods: {
-            apple_pay: true,
-            google_pay: true,
-            afterpay_clearpay: true,
-            cash_app_pay: true,
-          },
-        },
-      }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
