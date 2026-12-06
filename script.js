@@ -200,9 +200,16 @@ const CLIENT_PRICES = {
   'bac-water': 5
 };
 
+// 25% off welcome prices
+const WELCOME_PRICES = {};
+PRODUCTS.forEach(p => {
+  WELCOME_PRICES[p.id] = Math.round(p.price * 0.75);
+});
+
 const DESKS = {
   ASHLEY1218: { label: 'Ashley', prices: CLIENT_PRICES },
-  KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES }
+  KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES },
+  WELCOME2027: { label: 'Welcome 25% Off', prices: WELCOME_PRICES }
 };
 
 let appliedDesk = null;
@@ -261,7 +268,7 @@ function renderCheckout() {
   }
   if (deskEl) {
     deskEl.innerHTML = appliedDesk
-      ? `<p class="rounded-lg bg-green-50 text-forest px-3 py-3 text-sm">${appliedDesk.label}'s price list is on. <button type="button" class="underline" onclick="clearDeskCode()">Remove</button></p>`
+      ? `<p class="rounded-lg bg-green-50 text-forest px-3 py-3 text-sm">${appliedDesk.label} is applied. <button type="button" class="underline" onclick="clearDeskCode()">Remove</button></p>`
       : '';
   }
   if (!cart.length) {
