@@ -223,7 +223,7 @@ function applyDeskCode() {
   if (!desk) {
     appliedDesk = null;
     sessionStorage.removeItem('ps_desk');
-    if (note) note.textContent = code ? 'That code is not active.' : 'Enter a salesperson code, or continue at the listed price.';
+    if (note) note.textContent = code ? 'That promo code is not active.' : 'Enter a promo code, or continue at the listed price.';
     renderCheckout();
     return;
   }
