@@ -37,55 +37,45 @@ html {
   border-radius: 3px;
 }
 
-/* Big Christmas Decorations */
-.holiday-banner {
-  background: linear-gradient(90deg, #c41e3a, #1b5e20, #c41e3a);
-  color: white;
-  text-align: center;
-  padding: 12px 16px;
-  font-size: 18px;
-  font-weight: 700;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
-.xmas-decoration {
-  position: fixed;
+
+/* Random Christmas Decorations - no banner */
+.xmas-item {
+  position: absolute;
   pointer-events: none;
-  z-index: 40;
-  font-size: 64px;
-  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4));
+  z-index: 5;
+  font-size: 42px;
+  filter: drop-shadow(1px 1px 3px rgba(0,0,0,0.3));
+  opacity: 0.85;
 }
-.reindeer { animation: prance 10s linear infinite; }
-.santa { animation: float 5s ease-in-out infinite; }
-.tree { animation: sway 3s ease-in-out infinite; }
-.snowman { animation: bounce 2.5s ease-in-out infinite; }
-@keyframes prance {
-  0% { transform: translateX(-120px); }
-  100% { transform: translateX(110vw); }
+.reindeer-float { animation: reindeerMove 12s linear infinite; }
+.santa-float { animation: santaFloat 7s ease-in-out infinite; }
+.tree-sway { animation: treeSway 4s ease-in-out infinite; }
+.snowman-bounce { animation: snowmanBounce 3s ease-in-out infinite; }
+@keyframes reindeerMove {
+  0% { transform: translateX(-80px); }
+  100% { transform: translateX(calc(100vw + 80px)); }
 }
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(-8deg); }
-  50% { transform: translateY(-40px) rotate(8deg); }
+@keyframes santaFloat {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-25px) rotate(6deg); }
 }
-@keyframes sway {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
+@keyframes treeSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
 }
-@keyframes bounce {
+@keyframes snowmanBounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-20px); }
+  50% { transform: translateY(-12px); }
 }
 .snowflake {
   position: fixed;
-  top: -30px;
+  top: -20px;
   color: #fff;
   pointer-events: none;
-  z-index: 45;
-  animation: fall linear infinite;
-  text-shadow: 0 0 8px rgba(255,255,255,0.9);
+  z-index: 6;
+  animation: snowFall linear infinite;
+  text-shadow: 0 0 6px rgba(255,255,255,0.8);
 }
-@keyframes fall {
+@keyframes snowFall {
   to { transform: translateY(110vh) rotate(360deg); }
 }
