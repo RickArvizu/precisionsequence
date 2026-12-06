@@ -2,6 +2,12 @@
 
 const TAX_RATE = 0.0625; // 6.25%
 
+function getShippingCost(subtotal) {
+  if (subtotal >= 200) return 0;
+  if (subtotal >= 100) return 10;
+  return 15;
+}
+
 const PRODUCTS = [
   { id: 'retatrutide-10', name: 'Retatrutide', size: '10 mg', price: 110, purity: '≥99%', category: 'Metabolic', description: 'Triple agonist (GLP-1 / GIP / glucagon) for metabolic research.', img: 'reta 10mg vial.jpg' },
   { id: 'retatrutide-30', name: 'Retatrutide', size: '30 mg', price: 250, purity: '≥99%', category: 'Metabolic', description: 'Triple agonist (GLP-1 / GIP / glucagon) for metabolic research.', img: 'reta 30mg vial.jpg' },
@@ -351,12 +357,14 @@ function renderCheckout() {
   }).join('');
   const savings = retail - due;
   const tax = due * TAX_RATE;
-  const grandTotal = due + tax;
+  const shipping = getShippingCost(due);
+  const grandTotal = due + tax + shipping;
   summaryEl.innerHTML = `
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
     <div class="flex justify-between text-sm mt-2"><span>Subtotal</span><span>${money(due)}</span></div>
     <div class="flex justify-between text-sm"><span>Tax (6.25%)</span><span>${money(tax)}</span></div>
+    <div class="flex justify-between text-sm"><span>Shipping</span><span>${shipping === 0 ? 'Free' : money(shipping)}</span></div>
     <div class="flex justify-between text-lg font-bold mt-2"><span>Total due</span><span>${money(grandTotal)}</span></div>
     <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
