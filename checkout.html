@@ -77,7 +77,7 @@
             <img src="https://items-images-production.s3.us-west-2.amazonaws.com/files/d394f015f829b4caeb24e8400b7a1401595c6efb/original.png" alt="Precision Sequence, LLC" onerror="this.style.display='none'" style="width: 100%;">
             <div style="padding: 20px;">
               <p style="font-size: 18px; line-height: 20px;">Precision Sequence, LLC</p>
-              <a id="embedded-checkout-modal-checkout-button" target="_blank" data-url="https://square.link/u/g9tuohuL?src=embd" href="https://square.link/u/g9tuohuL?src=embed" style="
+              <a id="embedded-checkout-modal-checkout-button" href="#" style="
                 display: inline-block;
                 font-size: 18px;
                 line-height: 48px;
@@ -88,11 +88,12 @@
                 text-align: center;
                 box-shadow: 0 0 0 1px rgba(0,0,0,.1) inset;
                 border-radius: 0px;
+                cursor: pointer;
               ">Pay now</a>
             </div>
           </div>
         </div>
-        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now will confirm your total, then open Square checkout.</p>
+        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax).</p>
       </div>
     </div>
   </main>
@@ -107,38 +108,71 @@
   </footer>
 
   <script>
-    function showCheckoutWindow(e) {
+    async function createAndOpenSquareCheckout(e) {
       e.preventDefault();
+      const btn = document.getElementById('embedded-checkout-modal-checkout-button');
       const totalEl = document.getElementById('squarePayTotal');
       const totalText = totalEl ? totalEl.textContent : '$0.00';
-      const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open the Square checkout window.`);
+      const amount = parseFloat(totalText.replace(/[^0-9.]/g, '')) || 0;
+      const amountCents = Math.round(amount * 100);
+
+      if (amountCents < 50) {
+        alert('Please add items to your cart before paying.');
+        return;
+      }
+
+      const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
-      const url = document.getElementById('embedded-checkout-modal-checkout-button').getAttribute('data-url');
-      const title = 'Square Payment Links';
-      const topWindow = window.top ? window.top : window;
-      const dualScreenLeft = topWindow.screenLeft !== undefined ? topWindow.screenLeft : topWindow.screenX;
-      const dualScreenTop = topWindow.screenTop !== undefined ? topWindow.screenTop : topWindow.screenY;
-      const width = topWindow.innerWidth ? topWindow.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
-      const height = topWindow.innerHeight ? topWindow.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
-      const h = height * .75;
-      const w = 500;
-      const systemZoom = width / topWindow.screen.availWidth;
-      const left = (width - w) / 2 / systemZoom + dualScreenLeft;
-      const top = (height - h) / 2 / systemZoom + dualScreenTop;
-      const newWindow = window.open(url, title, `scrollbars=yes, width=${w / systemZoom}, height=${h / systemZoom}, top=${top}, left=${left}`);
-      if (window.focus) newWindow.focus();
+      const originalText = btn.textContent;
+      btn.textContent = 'Creating checkout...';
+      btn.style.pointerEvents = 'none';
+
+      try {
+        const response = await fetch('/api/create-payment-link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amountCents,
+            description: 'Precision Sequence Research Order'
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.url) {
+          throw new Error(data.error || 'Failed to create payment link');
+        }
+
+        // Open the dynamic Square link
+        const topWindow = window.top ? window.top : window;
+        const dualScreenLeft = topWindow.screenLeft !== undefined ? topWindow.screenLeft : topWindow.screenX;
+        const dualScreenTop = topWindow.screenTop !== undefined ? topWindow.screenTop : topWindow.screenY;
+        const width = topWindow.innerWidth ? topWindow.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+        const height = topWindow.innerHeight ? topWindow.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+        const h = height * .75;
+        const w = 500;
+        const systemZoom = width / topWindow.screen.availWidth;
+        const left = (width - w) / 2 / systemZoom + dualScreenLeft;
+        const top = (height - h) / 2 / systemZoom + dualScreenTop;
+        const newWindow = window.open(data.url, 'Square Checkout', `scrollbars=yes, width=${w / systemZoom}, height=${h / systemZoom}, top=${top}, left=${left}`);
+        if (window.focus && newWindow) newWindow.focus();
+      } catch (err) {
+        console.error(err);
+        alert('Could not create Square checkout. Please try again or contact support.\n\n' + (err.message || ''));
+      } finally {
+        btn.textContent = originalText;
+        btn.style.pointerEvents = '';
+      }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
       const btn = document.getElementById('embedded-checkout-modal-checkout-button');
       if (btn) {
-        btn.addEventListener('click', function (e) {
-          showCheckoutWindow(e);
-        });
+        btn.addEventListener('click', createAndOpenSquareCheckout);
       }
     });
   </script>
-  <script src="script.js?v=20261205d"></script>
+  <script src="script.js?v=20261205e"></script>
 </body>
 </html>
