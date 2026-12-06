@@ -121,7 +121,6 @@
         return;
       }
 
-      // Build line items from the current cart (uses applied promo pricing)
       const lineItems = (typeof cart !== 'undefined' ? cart : []).map((item) => {
         const unit = (typeof lineUnit === 'function') ? lineUnit(item) : item.price;
         return {
@@ -132,8 +131,11 @@
         };
       });
 
-      // Include the applied promo code so it appears on the receipt
-      const promoCode = (typeof appliedDesk !== 'undefined' && appliedDesk) ? appliedDesk.code : '';
+      // Use the short receipt code for override codes, otherwise the full code
+      let promoCode = '';
+      if (typeof appliedDesk !== 'undefined' && appliedDesk) {
+        promoCode = appliedDesk.receiptCode || appliedDesk.code;
+      }
 
       const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
@@ -160,7 +162,6 @@
           throw new Error(data.error || 'Failed to create payment link');
         }
 
-        // Open the dynamic Square link
         const topWindow = window.top ? window.top : window;
         const dualScreenLeft = topWindow.screenLeft !== undefined ? topWindow.screenLeft : topWindow.screenX;
         const dualScreenTop = topWindow.screenTop !== undefined ? topWindow.screenTop : topWindow.screenY;
@@ -189,6 +190,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205n"></script>
+  <script src="script.js?v=20261205s"></script>
 </body>
 </html>
