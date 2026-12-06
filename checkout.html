@@ -206,24 +206,39 @@
       btn.style.pointerEvents = 'none';
 
       try {
-        // Email the full order to support
-        const orderDetails = {
-          access_key: 'e23aab67-0bbf-4347-aa09-4889761bc4fd',
-          subject: 'New Precision Sequence Order',
-          from_name: 'Precision Sequence Checkout',
-          name: addr.name,
-          email: addr.email,
-          phone: addr.phone,
-          address: `${addr.street}, ${addr.city}, ${addr.state} ${addr.zip}`,
-          items: lineItems.map(i => `${i.qty}x ${i.name} (${i.size}) - $${(i.unitPriceCents / 100).toFixed(2)}`).join('\n'),
-          promo: promoCode || 'None',
-          total: totalText,
-        };
+        const itemsText = lineItems.map(i => `${i.qty}x ${i.name} (${i.size}) - $${(i.unitPriceCents / 100).toFixed(2)}`).join('\n');
+        const addressText = `${addr.street}, ${addr.city}, ${addr.state} ${addr.zip}`;
 
+        // Email full order to support
         await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderDetails),
+          body: JSON.stringify({
+            access_key: 'e23aab67-0bbf-4347-aa09-4889761bc4fd',
+            subject: 'New Precision Sequence Order',
+            from_name: 'Precision Sequence Checkout',
+            name: addr.name,
+            email: addr.email,
+            phone: addr.phone,
+            address: addressText,
+            items: itemsText,
+            promo: promoCode || 'None',
+            total: totalText,
+          }),
+        });
+
+        // Email receipt to customer
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_key: 'e23aab67-0bbf-4347-aa09-4889761bc4fd',
+            subject: 'Your Precision Sequence Order Receipt',
+            from_name: 'Precision Sequence',
+            email: addr.email,
+            name: addr.name,
+            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nShipping Address:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
+          }),
         });
 
         const response = await fetch('/api/create-payment-link', {
@@ -271,6 +286,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205u"></script>
+  <script src="script.js?v=20261205v"></script>
 </body>
 </html>
