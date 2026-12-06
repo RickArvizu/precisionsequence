@@ -144,7 +144,9 @@
       <div class="flex justify-between mb-4"><h3 class="font-bold">Cart</h3><button onclick="toggleCart()" class="text-2xl">×</button></div>
       <div id="cartItems" class="mb-4"></div>
       <div class="border-t pt-4">
-        <div class="flex justify-between mb-3"><span>Subtotal</span><span id="cartTotal" class="font-semibold">$0.00</span></div>
+        <div class="flex justify-between mb-1 text-sm"><span>Subtotal</span><span id="cartSubtotal" class="font-medium">$0.00</span></div>
+        <div class="flex justify-between mb-1 text-sm"><span>Tax (6.25%)</span><span id="cartTax" class="font-medium">$0.00</span></div>
+        <div class="flex justify-between mb-3 text-lg font-bold"><span>Total</span><span id="cartTotal" class="font-bold">$0.00</span></div>
         <button type="button" onclick="goCheckout()" class="w-full bg-forest text-white py-3 rounded-lg">Checkout</button>
         <p id="cartNote" class="text-sm text-red-700 mt-2"></p>
         
@@ -166,6 +168,6 @@
   </div>
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
 
-  <script src="script.js?v=20261205"></script>
+  <script src="script.js?v=20261205c"></script>
 </body>
 </html>
