@@ -64,14 +64,14 @@
           </label>
           <label class="flex items-center gap-3">
             <input type="radio" name="deliveryMethod" value="local" class="text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Local Drop-off</strong> — $1 per mile from Creekside & Sophie Lane, 78130 (max 25 miles)</span>
+            <span><strong>Local Drop-off</strong> — $1 per mile (max 25 miles)</span>
           </label>
         </div>
         <div id="localMilesBox" class="mt-4 hidden">
-          <label class="block text-sm font-medium mb-1">Miles from Creekside & Sophie Lane, 78130</label>
-          <input type="number" id="localMiles" min="0" max="25" step="0.1" placeholder="Auto-calculated from address" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm" oninput="if(window.renderCheckout) renderCheckout()">
-          <p class="text-xs text-gray-500 mt-1">Enter your full address above and we'll calculate the distance. You can adjust the miles if needed.</p>
-          <button type="button" onclick="calculateLocalMiles()" class="mt-2 text-sm text-forest underline">Calculate miles from address</button>
+          <label class="block text-sm font-medium mb-1">Distance</label>
+          <input type="text" id="localMiles" readonly class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm bg-gray-50" placeholder="Calculated from address">
+          <p class="text-xs text-gray-500 mt-1">Enter your full address below. Distance will be calculated automatically.</p>
+          <button type="button" onclick="calculateLocalMiles()" class="mt-2 text-sm text-forest underline">Calculate distance</button>
           <p id="milesStatus" class="text-xs text-forest mt-1"></p>
         </div>
       </div>
@@ -158,7 +158,7 @@
     const ORIGIN_LNG = -98.0731;
 
     function haversineMiles(lat1, lon1, lat2, lon2) {
-      const R = 3958.8; // Earth radius in miles
+      const R = 3958.8;
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
       const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
@@ -187,20 +187,20 @@
         });
         const data = await res.json();
         if (!data || !data[0]) {
-          if (status) status.textContent = 'Could not find that address. Please enter miles manually.';
+          if (status) status.textContent = 'Could not find that address. Please try a more complete address.';
           return;
         }
         const destLat = parseFloat(data[0].lat);
         const destLng = parseFloat(data[0].lon);
         let miles = haversineMiles(ORIGIN_LAT, ORIGIN_LNG, destLat, destLng);
-        miles = Math.round(miles * 10) / 10; // one decimal
+        miles = Math.round(miles * 10) / 10;
         if (miles > 25) miles = 25;
         if (milesInput) milesInput.value = miles.toFixed(1);
-        if (status) status.textContent = `Calculated ${miles.toFixed(1)} miles from Creekside & Sophie Lane.`;
+        if (status) status.textContent = `Distance: ${miles.toFixed(1)} miles`;
         if (window.renderCheckout) renderCheckout();
       } catch (err) {
         console.error(err);
-        if (status) status.textContent = 'Could not calculate distance. Please enter miles manually.';
+        if (status) status.textContent = 'Could not calculate distance. Please try again.';
       }
     }
 
@@ -222,7 +222,6 @@
         const miles = Math.min(25, Math.max(0, parseFloat(document.getElementById('localMiles')?.value) || 0));
         return miles;
       }
-      // Standard
       if (subtotal >= 200) return 0;
       if (subtotal >= 100) return 10;
       return 15;
@@ -274,7 +273,7 @@
       if (method === 'local') {
         const miles = parseFloat(document.getElementById('localMiles')?.value);
         if (!miles || miles > 25) {
-          alert('Please calculate or enter miles for local drop-off (max 25).');
+          alert('Please calculate the distance for local drop-off first.');
           return;
         }
       }
@@ -321,7 +320,6 @@
         const itemsText = lineItems.map(i => `${i.qty}x ${i.name} (${i.size}) - $${(i.unitPriceCents / 100).toFixed(2)}`).join('\n');
         const addressText = `${addr.street}, ${addr.city}, ${addr.state} ${addr.zip}`;
 
-        // Email full order to support
         await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -333,14 +331,13 @@
             email: addr.email,
             phone: addr.phone,
             address: addressText,
-            delivery: deliveryLabel + (method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles from Creekside & Sophie Ln)` : ''),
+            delivery: deliveryLabel + (method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''),
             items: itemsText,
             promo: promoCode || 'None',
             total: totalText,
           }),
         });
 
-        // Email receipt to customer
         await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -399,6 +396,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205x"></script>
+  <script src="script.js?v=20261205y"></script>
 </body>
 </html>
