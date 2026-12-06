@@ -23,7 +23,20 @@
       }
     }
   </script>
-  <style>body, html { background: #ffffff !important; }</style>
+  <style>
+    body, html { background: #ffffff !important; }
+    @keyframes wave {
+      0%, 100% { transform: perspective(100px) rotateY(0deg) scaleX(1); }
+      25% { transform: perspective(100px) rotateY(8deg) scaleX(0.96); }
+      50% { transform: perspective(100px) rotateY(-4deg) scaleX(1.02); }
+      75% { transform: perspective(100px) rotateY(6deg) scaleX(0.98); }
+    }
+    .flag-wave {
+      animation: wave 2.8s ease-in-out infinite;
+      transform-origin: left center;
+      display: inline-block;
+    }
+  </style>
 </head>
 <body class="bg-white text-gray-900 font-sans">
 
@@ -49,7 +62,7 @@
       <div class="flex items-center gap-4">
         <a href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 w-auto bg-white rounded px-2"></a>
         <div class="hidden sm:flex items-center gap-2 bg-white/10 rounded-lg px-3 py-2">
-          <img src="texas-flag.svg" alt="Texas" class="h-8 w-auto">
+          <span class="flag-wave"><img src="texas-flag.svg" alt="Texas" class="h-8 w-auto"></span>
           <span class="text-sm font-semibold tracking-wide">Ships from TEXAS</span>
         </div>
       </div>
@@ -211,6 +224,6 @@
     });
   </script>
   <script src="https://web3forms.com/client/script.js" async defer></script>
-  <script src="script.js?v=20261205af"></script>
+  <script src="script.js?v=20261205ai"></script>
 </body>
 </html>
