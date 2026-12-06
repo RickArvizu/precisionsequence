@@ -60,43 +60,50 @@
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
   <script src="script.js?v=20261205t"></script>
 
+
 <script>
 (function() {
   const today = new Date();
-  const isChristmas = (today.getMonth() + 1 === 12 && today.getDate() <= 27);
-  if (!isChristmas) return;
+  if (!(today.getMonth() + 1 === 12 && today.getDate() <= 27)) return;
 
-  const banner = document.createElement('div');
-  banner.className = 'holiday-banner';
-  banner.innerHTML = '🎄 Merry Christmas from Precision Sequence — Ships from Texas 🎄';
-  document.body.prepend(banner);
-
+  // Random decorations scattered through the page
   const items = [
-    { emoji: '🎄', cls: 'tree', style: 'left: 8px; top: 140px;' },
-    { emoji: '🎄', cls: 'tree', style: 'right: 8px; top: 140px;' },
-    { emoji: '🎅', cls: 'santa', style: 'left: 50%; top: 90px; margin-left: -32px;' },
-    { emoji: '⛄', cls: 'snowman', style: 'left: 20px; bottom: 30px;' },
-    { emoji: '⛄', cls: 'snowman', style: 'right: 20px; bottom: 30px;' },
-    { emoji: '🦌', cls: 'reindeer', style: 'top: 220px;' },
-    { emoji: '🦌', cls: 'reindeer', style: 'top: 300px; animation-delay: -5s;' }
+    { emoji: '🎄', cls: 'tree-sway' },
+    { emoji: '🎄', cls: 'tree-sway' },
+    { emoji: '🎄', cls: 'tree-sway' },
+    { emoji: '🎅', cls: 'santa-float' },
+    { emoji: '🎅', cls: 'santa-float' },
+    { emoji: '⛄', cls: 'snowman-bounce' },
+    { emoji: '⛄', cls: 'snowman-bounce' },
+    { emoji: '🦌', cls: 'reindeer-float' },
+    { emoji: '🦌', cls: 'reindeer-float' },
+    { emoji: '🎁', cls: '' },
+    { emoji: '🔔', cls: '' }
   ];
 
-  items.forEach(d => {
+  items.forEach((d, i) => {
     const el = document.createElement('div');
-    el.className = 'xmas-decoration ' + d.cls;
+    el.className = 'xmas-item ' + d.cls;
     el.textContent = d.emoji;
-    el.style.cssText = d.style;
+    // Random position
+    el.style.left = (Math.random() * 85 + 5) + '%';
+    el.style.top = (Math.random() * 70 + 15) + 'vh';
+    if (d.cls.includes('reindeer')) {
+      el.style.top = (Math.random() * 40 + 20) + 'vh';
+      el.style.animationDelay = (Math.random() * -8) + 's';
+    }
     document.body.appendChild(el);
   });
 
-  for (let i = 0; i < 60; i++) {
+  // Falling snow
+  for (let i = 0; i < 40; i++) {
     const flake = document.createElement('div');
     flake.className = 'snowflake';
     flake.textContent = '❄';
     flake.style.left = Math.random() * 100 + 'vw';
-    flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
-    flake.style.animationDelay = Math.random() * 4 + 's';
-    flake.style.fontSize = (Math.random() * 18 + 14) + 'px';
+    flake.style.animationDuration = (Math.random() * 7 + 6) + 's';
+    flake.style.animationDelay = Math.random() * 5 + 's';
+    flake.style.fontSize = (Math.random() * 14 + 12) + 'px';
     document.body.appendChild(flake);
   }
 })();
