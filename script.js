@@ -357,14 +357,14 @@ function renderCheckout() {
   }).join('');
   const savings = retail - due;
   const tax = due * TAX_RATE;
-  const shipping = getShippingCost(due);
-  const grandTotal = due + tax + shipping;
+  const delivery = (typeof getDeliveryCost === 'function') ? getDeliveryCost(due) : getShippingCost(due);
+  const grandTotal = due + tax + delivery;
   summaryEl.innerHTML = `
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
     <div class="flex justify-between text-sm mt-2"><span>Subtotal</span><span>${money(due)}</span></div>
     <div class="flex justify-between text-sm"><span>Tax (6.25%)</span><span>${money(tax)}</span></div>
-    <div class="flex justify-between text-sm"><span>Shipping</span><span>${shipping === 0 ? 'Free' : money(shipping)}</span></div>
+    <div class="flex justify-between text-sm"><span>Delivery</span><span>${delivery === 0 ? 'Free' : money(delivery)}</span></div>
     <div class="flex justify-between text-lg font-bold mt-2"><span>Total due</span><span>${money(grandTotal)}</span></div>
     <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
