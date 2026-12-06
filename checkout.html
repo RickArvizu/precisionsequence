@@ -39,10 +39,10 @@
   <main class="py-10 px-4 bg-white">
     <div id="checkoutApp" class="max-w-3xl mx-auto">
       <h1 class="text-3xl font-bold">Checkout</h1>
-      <p class="mt-2 text-gray-500 max-w-xl">Enter a salesperson code for that desk’s price. Leave it blank to keep the listed price.</p>
+      <p class="mt-2 text-gray-500 max-w-xl">Enter a promo code for special pricing. Leave it blank to keep the listed price.</p>
       <form class="mt-6 flex flex-col sm:flex-row gap-2" onsubmit="event.preventDefault(); applyDeskCode();">
-        <label class="sr-only" for="deskCode">Salesperson code</label>
-        <input id="deskCode" autocomplete="off" placeholder="Salesperson code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase">
+        <label class="sr-only" for="deskCode">Promo code</label>
+        <input id="deskCode" autocomplete="off" placeholder="Promo code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase">
         <button type="submit" class="bg-forest text-white font-semibold px-5 py-3 rounded-lg">Apply code</button>
       </form>
       <p id="deskNote" class="mt-2 text-sm text-forest"></p>
@@ -173,6 +173,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205e"></script>
+  <script src="script.js?v=20261205h"></script>
 </body>
 </html>
