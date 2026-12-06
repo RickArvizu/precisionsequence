@@ -121,6 +121,17 @@
         return;
       }
 
+      // Build line items from the current cart (uses applied promo pricing)
+      const lineItems = (typeof cart !== 'undefined' ? cart : []).map((item) => {
+        const unit = (typeof lineUnit === 'function') ? lineUnit(item) : item.price;
+        return {
+          name: item.name,
+          size: item.size,
+          qty: item.qty,
+          unitPriceCents: Math.round(unit * 100),
+        };
+      });
+
       const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
@@ -134,7 +145,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             amountCents,
-            description: 'Precision Sequence Research Order'
+            description: 'Precision Sequence Research Order',
+            lineItems,
           })
         });
 
@@ -173,6 +185,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205h"></script>
+  <script src="script.js?v=20261205m"></script>
 </body>
 </html>
