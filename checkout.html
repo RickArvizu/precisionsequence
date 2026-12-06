@@ -11,7 +11,14 @@
   <script>
     tailwind.config = { theme: { extend: { colors: { forest: '#1B5E20', 'forest-dark': '#0D3B12', 'green-accent': '#4CAF50' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } }
   </script>
-  <style>body, html { background: #ffffff !important; }</style>
+  <style>
+    body, html { background: #ffffff !important; }
+    input, button, a { min-height: 48px; }
+    @media (max-width: 640px) {
+      main { padding-top: 1.5rem; padding-bottom: 2rem; }
+      .checkout-card { padding: 1.25rem; }
+    }
+  </style>
 </head>
 <body class="bg-white text-gray-900 font-sans">
   <div id="ageGate" class="fixed inset-0 bg-white z-[100] flex items-center justify-center p-4">
@@ -19,8 +26,8 @@
       <div class="text-3xl mb-3">⚠️</div>
       <h2 class="text-xl font-bold mb-3">Age Verification Required</h2>
       <p class="text-gray-600 mb-6 text-sm">This site contains products intended solely for laboratory research. You must be 21 or older to enter.</p>
-      <button onclick="enterSite()" class="w-full bg-forest hover:bg-forest-dark text-white font-semibold py-3 rounded-lg">I AM 21 OR OLDER</button>
-      <button onclick="window.location.href='https://google.com'" class="w-full mt-2 border border-gray-300 py-3 rounded-lg text-gray-700">I AM UNDER 21</button>
+      <button onclick="enterSite()" class="w-full bg-forest hover:bg-forest-dark text-white font-semibold py-4 rounded-lg text-base">I AM 21 OR OLDER</button>
+      <button onclick="window.location.href='https://google.com'" class="w-full mt-3 border border-gray-300 py-4 rounded-lg text-gray-700 text-base">I AM UNDER 21</button>
     </div>
   </div>
   <header class="bg-forest-dark text-white sticky top-0 z-50">
@@ -32,6 +39,7 @@
         <a href="quality.html" class="hover:text-green-accent">Quality</a>
         <a href="about.html" class="hover:text-green-accent">About</a>
         <a href="contact.html" class="hover:text-green-accent">Contact</a>
+        <a href="track.html" class="hover:text-green-accent">Track Order</a>
       </nav>
       <a href="checkout.html" class="text-sm font-semibold text-green-accent">Checkout</a>
     </div>
@@ -40,65 +48,65 @@
     <div id="checkoutApp" class="max-w-3xl mx-auto">
       <h1 class="text-3xl font-bold">Checkout</h1>
       <p class="mt-2 text-gray-500 max-w-xl">Enter a promo code for special pricing. Leave it blank to keep the listed price. All shipments from Texas.</p>
-      <form class="mt-6 flex flex-col sm:flex-row gap-2" onsubmit="event.preventDefault(); applyDeskCode();">
+      <form class="mt-6 flex flex-col sm:flex-row gap-3" onsubmit="event.preventDefault(); applyDeskCode();">
         <label class="sr-only" for="deskCode">Promo code</label>
-        <input id="deskCode" autocomplete="off" placeholder="Promo code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase">
-        <button type="submit" class="bg-forest text-white font-semibold px-5 py-3 rounded-lg">Apply code</button>
+        <input id="deskCode" autocomplete="off" placeholder="Promo code" class="flex-1 border border-gray-300 rounded-lg px-4 py-3 uppercase text-base">
+        <button type="submit" class="bg-forest text-white font-semibold px-6 py-3 rounded-lg text-base">Apply code</button>
       </form>
       <p id="deskNote" class="mt-2 text-sm text-forest"></p>
       <div id="deskStatus" class="mt-3"></div>
-      <div id="checkoutLines" class="mt-6 bg-white border border-gray-200 rounded-xl px-4"></div>
+      <div id="checkoutLines" class="mt-6 bg-white border border-gray-200 rounded-xl px-4 py-2"></div>
       <div id="checkoutSummary" class="mt-4"></div>
 
       <!-- Delivery Method -->
-      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
+      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white checkout-card">
         <h2 class="text-xl font-bold mb-4">Delivery Method</h2>
         <p class="text-sm text-gray-500 mb-4">All shipments from Texas.</p>
-        <div class="space-y-3">
-          <label class="flex items-center gap-3">
-            <input type="radio" name="deliveryMethod" value="standard" checked class="text-forest" onchange="updateDeliveryUI()">
+        <div class="space-y-4">
+          <label class="flex items-start gap-3">
+            <input type="radio" name="deliveryMethod" value="standard" checked class="mt-1 text-forest" onchange="updateDeliveryUI()">
             <span><strong>Standard Delivery</strong> — $15 under $100, $10 under $200, free over $200</span>
           </label>
-          <label class="flex items-center gap-3">
-            <input type="radio" name="deliveryMethod" value="pickup" class="text-forest" onchange="updateDeliveryUI()">
+          <label class="flex items-start gap-3">
+            <input type="radio" name="deliveryMethod" value="pickup" class="mt-1 text-forest" onchange="updateDeliveryUI()">
             <span><strong>Pickup</strong> — Free</span>
           </label>
-          <label class="flex items-center gap-3">
-            <input type="radio" name="deliveryMethod" value="local" class="text-forest" onchange="updateDeliveryUI()">
+          <label class="flex items-start gap-3">
+            <input type="radio" name="deliveryMethod" value="local" class="mt-1 text-forest" onchange="updateDeliveryUI()">
             <span><strong>Local Drop-off</strong> — $1/mile under $100, $0.50/mile under $200, free over $200 (max 50 miles)</span>
           </label>
         </div>
         <div id="localMilesBox" class="mt-4 hidden">
           <label class="block text-sm font-medium mb-1">Distance</label>
-          <input type="text" id="localMiles" readonly class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm bg-gray-50" placeholder="Calculated from address">
+          <input type="text" id="localMiles" readonly class="w-full border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50" placeholder="Calculated from address">
           <p class="text-xs text-gray-500 mt-1">Enter your full address below, then click Calculate distance.</p>
-          <button type="button" onclick="calculateLocalMiles()" class="mt-2 text-sm text-forest underline">Calculate distance</button>
+          <button type="button" onclick="calculateLocalMiles()" class="mt-3 text-sm text-forest underline py-2">Calculate distance</button>
           <p id="milesStatus" class="text-xs text-forest mt-1"></p>
         </div>
       </div>
 
       <!-- Shipping Address -->
-      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
+      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white checkout-card">
         <h2 class="text-xl font-bold mb-4">Contact & Address</h2>
         <p class="text-sm text-gray-500 mb-4">Required before payment. For local drop-off, enter the full delivery address.</p>
-        <form id="shippingForm" class="space-y-3">
-          <div class="grid sm:grid-cols-2 gap-3">
-            <input type="text" id="shipName" required placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
-            <input type="email" id="shipEmail" required placeholder="Email" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+        <form id="shippingForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="text" id="shipName" required placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-3 text-base">
+            <input type="email" id="shipEmail" required placeholder="Email" class="border border-gray-300 rounded-lg px-4 py-3 text-base">
           </div>
-          <input type="tel" id="shipPhone" required placeholder="Phone" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm">
-          <input type="text" id="shipStreet" required placeholder="Street Address" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm">
-          <div class="grid sm:grid-cols-3 gap-3">
-            <input type="text" id="shipCity" required placeholder="City" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
-            <input type="text" id="shipState" required placeholder="State" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
-            <input type="text" id="shipZip" required placeholder="ZIP" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+          <input type="tel" id="shipPhone" required placeholder="Phone" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-base">
+          <input type="text" id="shipStreet" required placeholder="Street Address" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-base">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <input type="text" id="shipCity" required placeholder="City" class="border border-gray-300 rounded-lg px-4 py-3 text-base">
+            <input type="text" id="shipState" required placeholder="State" class="border border-gray-300 rounded-lg px-4 py-3 text-base">
+            <input type="text" id="shipZip" required placeholder="ZIP" class="border border-gray-300 rounded-lg px-4 py-3 text-base">
           </div>
         </form>
       </div>
 
       <!-- Square Pay Now Section with Total -->
-      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white checkout-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <p class="text-sm text-gray-500">Amount due</p>
             <p id="squarePayTotal" class="text-3xl font-bold text-gray-900">$0.00</p>
@@ -139,7 +147,8 @@
             </div>
           </div>
         </div>
-        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax and delivery).</p>
+        <p class="mt-4 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax and delivery).</p>
+        <p class="mt-3 text-center text-xs"><a href="track.html" class="text-forest underline">Track an existing order</a></p>
       </div>
     </div>
   </main>
@@ -150,6 +159,7 @@
     <div class="max-w-7xl mx-auto text-center text-sm">
       <img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 mx-auto mb-3 bg-white rounded px-2">
       <p class="text-gray-300 text-xs">© 2026 Precision Sequence. Research use only. All shipments from Texas.</p>
+      <p class="mt-2"><a href="track.html" class="text-green-accent hover:underline">Track Order</a></p>
     </div>
   </footer>
 
@@ -352,7 +362,7 @@
             from_name: 'Precision Sequence',
             email: addr.email,
             name: addr.name,
-            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nDelivery: ${deliveryLabel}${method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''}\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nAddress:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nAll shipments from Texas.\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
+            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nDelivery: ${deliveryLabel}${method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''}\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nAddress:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nAll shipments from Texas.\n\nTrack your order anytime at https://www.precisionsequence.com/track.html\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
           }),
         });
 
@@ -401,6 +411,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205ac"></script>
+  <script src="script.js?v=20261205ae"></script>
 </body>
 </html>
