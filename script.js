@@ -1,5 +1,7 @@
 // Precision Sequence - Main Script
 
+const TAX_RATE = 0.0625; // 6.25%
+
 const PRODUCTS = [
   { id: 'retatrutide-10', name: 'Retatrutide', size: '10 mg', price: 110, purity: '≥99%', category: 'Metabolic', description: 'Triple agonist (GLP-1 / GIP / glucagon) for metabolic research.', img: 'reta 10mg vial.jpg' },
   { id: 'retatrutide-30', name: 'Retatrutide', size: '30 mg', price: 250, purity: '≥99%', category: 'Metabolic', description: 'Triple agonist (GLP-1 / GIP / glucagon) for metabolic research.', img: 'reta 30mg vial.jpg' },
@@ -117,6 +119,8 @@ function updateCartUI() {
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
   if (countEl) countEl.textContent = totalQty;
   const itemsEl = document.getElementById('cartItems');
+  const subtotalEl = document.getElementById('cartSubtotal');
+  const taxEl = document.getElementById('cartTax');
   const totalEl = document.getElementById('cartTotal');
   if (itemsEl) {
     if (cart.length === 0) {
@@ -130,10 +134,12 @@ function updateCartUI() {
       `).join('');
     }
   }
-  if (totalEl) {
-    const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    totalEl.textContent = `$${total.toFixed(2)}`;
-  }
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const tax = subtotal * TAX_RATE;
+  const grandTotal = subtotal + tax;
+  if (subtotalEl) subtotalEl.textContent = money(subtotal);
+  if (taxEl) taxEl.textContent = money(tax);
+  if (totalEl) totalEl.textContent = money(grandTotal);
 }
 
 function removeFromCart(productId) {
@@ -277,12 +283,16 @@ function renderCheckout() {
     </div>`;
   }).join('');
   const savings = retail - due;
+  const tax = due * TAX_RATE;
+  const grandTotal = due + tax;
   summaryEl.innerHTML = `
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
-    <div class="flex justify-between text-lg font-bold mt-2"><span>Due</span><span>${money(due)}</span></div>
+    <div class="flex justify-between text-sm mt-2"><span>Subtotal</span><span>${money(due)}</span></div>
+    <div class="flex justify-between text-sm"><span>Tax (6.25%)</span><span>${money(tax)}</span></div>
+    <div class="flex justify-between text-lg font-bold mt-2"><span>Total due</span><span>${money(grandTotal)}</span></div>
     <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
   `;
-  if (squareTotalEl) squareTotalEl.textContent = money(due);
+  if (squareTotalEl) squareTotalEl.textContent = money(grandTotal);
 }
