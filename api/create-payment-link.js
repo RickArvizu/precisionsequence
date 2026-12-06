@@ -3,7 +3,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { amountCents, description = 'Precision Sequence Research Order', lineItems = [] } = req.body || {};
+  const {
+    amountCents,
+    description = 'Precision Sequence Research Order',
+    lineItems = [],
+    promoCode = '',
+  } = req.body || {};
 
   if (!amountCents || amountCents < 1) {
     return res.status(400).json({ error: 'Valid amountCents required' });
@@ -29,6 +34,10 @@ export default async function handler(req, res) {
     note: item.size || undefined,
   })).filter((item) => item.base_price_money.amount > 0);
 
+  const orderNote = promoCode
+    ? `Promo code used: ${promoCode}`
+    : undefined;
+
   const payload = {
     idempotency_key: idempotencyKey,
     checkout_options: {
@@ -43,15 +52,14 @@ export default async function handler(req, res) {
   };
 
   if (orderLineItems.length > 0) {
-    // Use order with line items so receipt is itemized
     payload.order = {
       location_id: locationId,
       line_items: orderLineItems,
+      note: orderNote,
     };
   } else {
-    // Fallback to quick_pay
     payload.quick_pay = {
-      name: description,
+      name: description + (promoCode ? ` (${promoCode})` : ''),
       price_money: {
         amount: Math.round(amountCents),
         currency: 'USD',
