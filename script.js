@@ -222,10 +222,12 @@ PRODUCTS.forEach(p => {
 const DESKS = {
   ASHLEY1218: { label: 'Ashley', prices: CLIENT_PRICES },
   KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES },
+  TAMMIE1218: { label: 'Tammie', prices: CLIENT_PRICES },
   WELCOME2027: { label: 'Welcome 15% Off', prices: WELCOME_PRICES },
   OVERRIDEASH: { label: 'ORAsh', override: true, receiptCode: 'ORAsh' },
   OVERRIDEKRIS: { label: 'ORKris', override: true, receiptCode: 'ORKris' },
-  OVERRIDEPS: { label: 'ORps', override: true, receiptCode: 'ORps' }
+  OVERRIDEPS: { label: 'ORps', override: true, receiptCode: 'ORps' },
+  OVERRIDETAM: { label: 'ORTam', override: true, receiptCode: 'ORTam' }
 };
 
 let appliedDesk = null;
