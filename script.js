@@ -200,16 +200,16 @@ const CLIENT_PRICES = {
   'bac-water': 5
 };
 
-// 25% off welcome prices
+// 15% off welcome prices
 const WELCOME_PRICES = {};
 PRODUCTS.forEach(p => {
-  WELCOME_PRICES[p.id] = Math.round(p.price * 0.75);
+  WELCOME_PRICES[p.id] = Math.round(p.price * 0.85);
 });
 
 const DESKS = {
   ASHLEY1218: { label: 'Ashley', prices: CLIENT_PRICES },
   KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES },
-  WELCOME2027: { label: 'Welcome 25% Off', prices: WELCOME_PRICES }
+  WELCOME2027: { label: 'Welcome 15% Off', prices: WELCOME_PRICES }
 };
 
 let appliedDesk = null;
