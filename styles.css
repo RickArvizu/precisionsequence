@@ -36,3 +36,31 @@ html {
   background: rgba(0,0,0,0.1);
   border-radius: 3px;
 }
+
+/* Holiday Decorations */
+.holiday-banner {
+  background: linear-gradient(90deg, #c41e3a, #1b5e20, #c41e3a);
+  color: white;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  z-index: 40;
+}
+.holiday-banner.newyear {
+  background: linear-gradient(90deg, #1a1a2e, #16213e, #0f3460);
+}
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: #fff;
+  font-size: 1em;
+  pointer-events: none;
+  z-index: 9999;
+  animation: fall linear infinite;
+  opacity: 0.7;
+}
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(360deg); }
+}
