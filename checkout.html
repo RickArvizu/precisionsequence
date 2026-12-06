@@ -50,6 +50,25 @@
       <div id="checkoutLines" class="mt-6 bg-white border border-gray-200 rounded-xl px-4"></div>
       <div id="checkoutSummary" class="mt-4"></div>
 
+      <!-- Shipping Address -->
+      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
+        <h2 class="text-xl font-bold mb-4">Shipping Address</h2>
+        <p class="text-sm text-gray-500 mb-4">Required before payment. Shipping: $15 under $100, $10 under $200, free over $200.</p>
+        <form id="shippingForm" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input type="text" id="shipName" required placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+            <input type="email" id="shipEmail" required placeholder="Email" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+          </div>
+          <input type="tel" id="shipPhone" required placeholder="Phone" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm">
+          <input type="text" id="shipStreet" required placeholder="Street Address" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm">
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input type="text" id="shipCity" required placeholder="City" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+            <input type="text" id="shipState" required placeholder="State" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+            <input type="text" id="shipZip" required placeholder="ZIP" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
+          </div>
+        </form>
+      </div>
+
       <!-- Square Pay Now Section with Total -->
       <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
@@ -93,7 +112,7 @@
             </div>
           </div>
         </div>
-        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax).</p>
+        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax and shipping).</p>
       </div>
     </div>
   </main>
@@ -108,6 +127,28 @@
   </footer>
 
   <script>
+    function getShippingCost(subtotal) {
+      if (subtotal >= 200) return 0;
+      if (subtotal >= 100) return 10;
+      return 15;
+    }
+
+    function getShippingAddress() {
+      return {
+        name: document.getElementById('shipName')?.value.trim() || '',
+        email: document.getElementById('shipEmail')?.value.trim() || '',
+        phone: document.getElementById('shipPhone')?.value.trim() || '',
+        street: document.getElementById('shipStreet')?.value.trim() || '',
+        city: document.getElementById('shipCity')?.value.trim() || '',
+        state: document.getElementById('shipState')?.value.trim() || '',
+        zip: document.getElementById('shipZip')?.value.trim() || '',
+      };
+    }
+
+    function isAddressComplete(addr) {
+      return addr.name && addr.email && addr.phone && addr.street && addr.city && addr.state && addr.zip;
+    }
+
     async function createAndOpenSquareCheckout(e) {
       e.preventDefault();
       const btn = document.getElementById('embedded-checkout-modal-checkout-button');
@@ -121,6 +162,12 @@
         return;
       }
 
+      const addr = getShippingAddress();
+      if (!isAddressComplete(addr)) {
+        alert('Please complete all shipping address fields (including email and phone) before paying.');
+        return;
+      }
+
       const lineItems = (typeof cart !== 'undefined' ? cart : []).map((item) => {
         const unit = (typeof lineUnit === 'function') ? lineUnit(item) : item.price;
         return {
@@ -131,13 +178,27 @@
         };
       });
 
-      // Use the short receipt code for override codes, otherwise the full code
+      // Add shipping as a line item
+      const subtotal = (typeof cart !== 'undefined' ? cart : []).reduce((sum, item) => {
+        const unit = (typeof lineUnit === 'function') ? lineUnit(item) : item.price;
+        return sum + unit * item.qty;
+      }, 0);
+      const shipping = getShippingCost(subtotal);
+      if (shipping > 0) {
+        lineItems.push({
+          name: 'Shipping',
+          size: 'Standard',
+          qty: 1,
+          unitPriceCents: Math.round(shipping * 100),
+        });
+      }
+
       let promoCode = '';
       if (typeof appliedDesk !== 'undefined' && appliedDesk) {
         promoCode = appliedDesk.receiptCode || appliedDesk.code;
       }
 
-      const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open a Square checkout with this exact amount.`);
+      const confirmed = confirm(`Confirm payment of ${totalText} (includes tax and shipping)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
       const originalText = btn.textContent;
@@ -145,6 +206,26 @@
       btn.style.pointerEvents = 'none';
 
       try {
+        // Email the full order to support
+        const orderDetails = {
+          access_key: 'e23aab67-0bbf-4347-aa09-4889761bc4fd',
+          subject: 'New Precision Sequence Order',
+          from_name: 'Precision Sequence Checkout',
+          name: addr.name,
+          email: addr.email,
+          phone: addr.phone,
+          address: `${addr.street}, ${addr.city}, ${addr.state} ${addr.zip}`,
+          items: lineItems.map(i => `${i.qty}x ${i.name} (${i.size}) - $${(i.unitPriceCents / 100).toFixed(2)}`).join('\n'),
+          promo: promoCode || 'None',
+          total: totalText,
+        };
+
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderDetails),
+        });
+
         const response = await fetch('/api/create-payment-link', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -190,6 +271,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205s"></script>
+  <script src="script.js?v=20261205u"></script>
 </body>
 </html>
