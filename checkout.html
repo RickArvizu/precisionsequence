@@ -132,6 +132,9 @@
         };
       });
 
+      // Include the applied promo code so it appears on the receipt
+      const promoCode = (typeof appliedDesk !== 'undefined' && appliedDesk) ? appliedDesk.code : '';
+
       const confirmed = confirm(`Confirm payment of ${totalText} (includes 6.25% tax)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
@@ -147,6 +150,7 @@
             amountCents,
             description: 'Precision Sequence Research Order',
             lineItems,
+            promoCode,
           })
         });
 
@@ -185,6 +189,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205m"></script>
+  <script src="script.js?v=20261205n"></script>
 </body>
 </html>
