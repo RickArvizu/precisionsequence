@@ -50,10 +50,33 @@
       <div id="checkoutLines" class="mt-6 bg-white border border-gray-200 rounded-xl px-4"></div>
       <div id="checkoutSummary" class="mt-4"></div>
 
+      <!-- Delivery Method -->
+      <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
+        <h2 class="text-xl font-bold mb-4">Delivery Method</h2>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3">
+            <input type="radio" name="deliveryMethod" value="standard" checked class="text-forest" onchange="updateDeliveryUI()">
+            <span><strong>Standard Delivery</strong> — $15 under $100, $10 under $200, free over $200</span>
+          </label>
+          <label class="flex items-center gap-3">
+            <input type="radio" name="deliveryMethod" value="pickup" class="text-forest" onchange="updateDeliveryUI()">
+            <span><strong>Pickup</strong> — Free</span>
+          </label>
+          <label class="flex items-center gap-3">
+            <input type="radio" name="deliveryMethod" value="local" class="text-forest" onchange="updateDeliveryUI()">
+            <span><strong>Local Drop-off</strong> — $1 per mile from 78130 (max 25 miles)</span>
+          </label>
+        </div>
+        <div id="localMilesBox" class="mt-4 hidden">
+          <label class="block text-sm font-medium mb-1">Miles from 78130</label>
+          <input type="number" id="localMiles" min="0" max="25" step="0.1" placeholder="Enter miles (max 25)" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm" oninput="if(window.renderCheckout) renderCheckout()">
+        </div>
+      </div>
+
       <!-- Shipping Address -->
       <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
-        <h2 class="text-xl font-bold mb-4">Shipping Address</h2>
-        <p class="text-sm text-gray-500 mb-4">Required before payment. Shipping: $15 under $100, $10 under $200, free over $200.</p>
+        <h2 class="text-xl font-bold mb-4">Contact & Address</h2>
+        <p class="text-sm text-gray-500 mb-4">Required before payment.</p>
         <form id="shippingForm" class="space-y-3">
           <div class="grid sm:grid-cols-2 gap-3">
             <input type="text" id="shipName" required placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
@@ -112,7 +135,7 @@
             </div>
           </div>
         </div>
-        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax and shipping).</p>
+        <p class="mt-3 text-center text-xs text-gray-500">Clicking Pay now creates a Square checkout with your exact total (including tax and delivery).</p>
       </div>
     </div>
   </main>
@@ -127,10 +150,35 @@
   </footer>
 
   <script>
-    function getShippingCost(subtotal) {
+    function getDeliveryMethod() {
+      return document.querySelector('input[name="deliveryMethod"]:checked')?.value || 'standard';
+    }
+
+    function updateDeliveryUI() {
+      const method = getDeliveryMethod();
+      const milesBox = document.getElementById('localMilesBox');
+      if (milesBox) milesBox.classList.toggle('hidden', method !== 'local');
+      if (window.renderCheckout) renderCheckout();
+    }
+
+    function getDeliveryCost(subtotal) {
+      const method = getDeliveryMethod();
+      if (method === 'pickup') return 0;
+      if (method === 'local') {
+        const miles = Math.min(25, Math.max(0, parseFloat(document.getElementById('localMiles')?.value) || 0));
+        return miles;
+      }
+      // Standard
       if (subtotal >= 200) return 0;
       if (subtotal >= 100) return 10;
       return 15;
+    }
+
+    function getDeliveryLabel() {
+      const method = getDeliveryMethod();
+      if (method === 'pickup') return 'Pickup';
+      if (method === 'local') return 'Local Drop-off';
+      return 'Standard Delivery';
     }
 
     function getShippingAddress() {
@@ -164,8 +212,17 @@
 
       const addr = getShippingAddress();
       if (!isAddressComplete(addr)) {
-        alert('Please complete all shipping address fields (including email and phone) before paying.');
+        alert('Please complete all contact and address fields before paying.');
         return;
+      }
+
+      const method = getDeliveryMethod();
+      if (method === 'local') {
+        const miles = parseFloat(document.getElementById('localMiles')?.value);
+        if (!miles || miles > 25) {
+          alert('Please enter miles for local drop-off (max 25).');
+          return;
+        }
       }
 
       const lineItems = (typeof cart !== 'undefined' ? cart : []).map((item) => {
@@ -178,18 +235,19 @@
         };
       });
 
-      // Add shipping as a line item
       const subtotal = (typeof cart !== 'undefined' ? cart : []).reduce((sum, item) => {
         const unit = (typeof lineUnit === 'function') ? lineUnit(item) : item.price;
         return sum + unit * item.qty;
       }, 0);
-      const shipping = getShippingCost(subtotal);
-      if (shipping > 0) {
+      const deliveryCost = getDeliveryCost(subtotal);
+      const deliveryLabel = getDeliveryLabel();
+
+      if (deliveryCost > 0) {
         lineItems.push({
-          name: 'Shipping',
-          size: 'Standard',
+          name: deliveryLabel,
+          size: method === 'local' ? (document.getElementById('localMiles')?.value + ' miles') : 'Standard',
           qty: 1,
-          unitPriceCents: Math.round(shipping * 100),
+          unitPriceCents: Math.round(deliveryCost * 100),
         });
       }
 
@@ -198,7 +256,7 @@
         promoCode = appliedDesk.receiptCode || appliedDesk.code;
       }
 
-      const confirmed = confirm(`Confirm payment of ${totalText} (includes tax and shipping)?\n\nThis will open a Square checkout with this exact amount.`);
+      const confirmed = confirm(`Confirm payment of ${totalText} (includes tax and delivery)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
       const originalText = btn.textContent;
@@ -221,6 +279,7 @@
             email: addr.email,
             phone: addr.phone,
             address: addressText,
+            delivery: deliveryLabel + (method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''),
             items: itemsText,
             promo: promoCode || 'None',
             total: totalText,
@@ -237,7 +296,7 @@
             from_name: 'Precision Sequence',
             email: addr.email,
             name: addr.name,
-            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nShipping Address:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
+            message: `Thank you for your order, ${addr.name}!\n\nOrder Summary:\n${itemsText}\n\nDelivery: ${deliveryLabel}${method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''}\nPromo: ${promoCode || 'None'}\nTotal: ${totalText}\n\nAddress:\n${addr.name}\n${addressText}\nPhone: ${addr.phone}\n\nResearch use only. Not for human or animal consumption. Not FDA-approved.\n\nQuestions? Reply to this email or contact support@precisionsequence.com`,
           }),
         });
 
@@ -286,6 +345,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205v"></script>
+  <script src="script.js?v=20261205w"></script>
 </body>
 </html>
