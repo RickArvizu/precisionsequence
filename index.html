@@ -111,11 +111,25 @@
   <section class="py-12 px-4 bg-white">
     <div class="max-w-md mx-auto text-center border border-gray-200 rounded-xl p-8">
       <h2 class="text-xl font-bold mb-2">Unlock 25% Off Your First Order</h2>
-      <p class="text-gray-500 text-sm mb-4">Enter your email to receive your welcome promo code.</p>
-      <form class="flex gap-2" onsubmit="event.preventDefault(); alert('Thank you! Your 25% off promo code is:\n\nWELCOME2027\n\nUse it at checkout.');">
-        <input type="email" required placeholder="Email" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-        <button type="submit" class="bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold">Send</button>
+      <p class="text-gray-500 text-sm mb-4">Get your welcome promo code and stay updated.</p>
+      <form id="signupForm" class="space-y-3 text-left" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="subject" value="New Precision Sequence Signup">
+        <input type="hidden" name="from_name" value="Precision Sequence Website">
+        <input type="text" name="name" required placeholder="Full Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <input type="email" name="email" required placeholder="Email" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <input type="tel" name="phone" placeholder="Phone (optional)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <label class="flex items-center gap-2 text-sm text-gray-600">
+          <input type="checkbox" name="email_optin" value="Yes" class="rounded">
+          <span>Yes, email me updates and offers</span>
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-600">
+          <input type="checkbox" name="text_optin" value="Yes" class="rounded">
+          <span>Yes, text me updates and offers</span>
+        </label>
+        <button type="submit" class="w-full bg-forest text-white px-4 py-2 rounded-lg text-sm font-semibold">Get My 25% Code</button>
       </form>
+      <p id="signupSuccess" class="mt-3 text-sm text-forest hidden">Thank you! Your 25% off promo code is <strong>WELCOME2027</strong>. Use it at checkout.</p>
     </div>
   </section>
 
@@ -169,6 +183,15 @@
   </div>
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
 
-  <script src="script.js?v=20261205i"></script>
+  <script>
+    document.getElementById('signupForm')?.addEventListener('submit', function(e) {
+      // Let the form submit to Web3Forms, then show success
+      setTimeout(() => {
+        document.getElementById('signupSuccess').classList.remove('hidden');
+        this.reset();
+      }, 500);
+    });
+  </script>
+  <script src="script.js?v=20261205j"></script>
 </body>
 </html>
