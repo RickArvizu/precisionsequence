@@ -231,11 +231,12 @@ function money(n) {
   return `$${Number(n).toFixed(2)}`;
 }
 
-function applyDeskCode() {
+async function applyDeskCode() {
   const input = document.getElementById('deskCode');
   const note = document.getElementById('deskNote');
   const code = cleanDeskCode(input && input.value);
   const desk = DESKS[code];
+
   if (!desk) {
     appliedDesk = null;
     sessionStorage.removeItem('ps_desk');
@@ -243,6 +244,38 @@ function applyDeskCode() {
     renderCheckout();
     return;
   }
+
+  // Special handling for one-time WELCOME2027
+  if (code === 'WELCOME2027') {
+    const email = prompt('Enter the email address that received the WELCOME2027 code:');
+    if (!email || !email.includes('@')) {
+      if (note) note.textContent = 'A valid email is required for the welcome code.';
+      return;
+    }
+
+    if (note) note.textContent = 'Checking code...';
+
+    try {
+      const res = await fetch('/api/check-promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = await res.json();
+
+      if (!data.valid) {
+        appliedDesk = null;
+        sessionStorage.removeItem('ps_desk');
+        if (note) note.textContent = data.message || 'This welcome code has already been used with that email.';
+        renderCheckout();
+        return;
+      }
+    } catch (err) {
+      if (note) note.textContent = 'Could not verify the code. Please try again.';
+      return;
+    }
+  }
+
   appliedDesk = { code, label: desk.label, prices: desk.prices };
   sessionStorage.setItem('ps_desk', code);
   if (note) note.textContent = '';
