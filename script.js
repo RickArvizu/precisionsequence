@@ -116,7 +116,6 @@ function addToCart(productId) {
   }
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
-  // Briefly open cart to show it was added
   const sidebar = document.getElementById('cartSidebar');
   if (sidebar && sidebar.classList.contains('translate-x-full')) {
     toggleCart();
@@ -209,7 +208,6 @@ const CLIENT_PRICES = {
   'bac-water': 5
 };
 
-// 15% off welcome prices
 const WELCOME_PRICES = {};
 PRODUCTS.forEach(p => {
   WELCOME_PRICES[p.id] = Math.round(p.price * 0.85);
@@ -218,7 +216,10 @@ PRODUCTS.forEach(p => {
 const DESKS = {
   ASHLEY1218: { label: 'Ashley', prices: CLIENT_PRICES },
   KRISTEN0220: { label: 'Kristen', prices: CLIENT_PRICES },
-  WELCOME2027: { label: 'Welcome 15% Off', prices: WELCOME_PRICES }
+  WELCOME2027: { label: 'Welcome 15% Off', prices: WELCOME_PRICES },
+  OVERRIDEASH: { label: 'ORAsh', override: true, receiptCode: 'ORAsh' },
+  OVERRIDEKRIS: { label: 'ORKris', override: true, receiptCode: 'ORKris' },
+  OVERRIDEPS: { label: 'ORps', override: true, receiptCode: 'ORps' }
 };
 
 let appliedDesk = null;
@@ -229,6 +230,15 @@ function cleanDeskCode(raw) {
 
 function money(n) {
   return `$${Number(n).toFixed(2)}`;
+}
+
+function updateOverridePrice(itemId, newPrice) {
+  const item = cart.find(i => i.id === itemId);
+  if (item) {
+    item.overridePrice = parseFloat(newPrice) || 0;
+    localStorage.setItem('ps_cart', JSON.stringify(cart));
+    renderCheckout();
+  }
 }
 
 async function applyDeskCode() {
@@ -245,7 +255,6 @@ async function applyDeskCode() {
     return;
   }
 
-  // Special handling for one-time WELCOME2027
   if (code === 'WELCOME2027') {
     const email = prompt('Enter the email address that received the WELCOME2027 code:');
     if (!email || !email.includes('@')) {
@@ -276,7 +285,7 @@ async function applyDeskCode() {
     }
   }
 
-  appliedDesk = { code, label: desk.label, prices: desk.prices };
+  appliedDesk = { code, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
   sessionStorage.setItem('ps_desk', code);
   if (note) note.textContent = '';
   renderCheckout();
@@ -285,14 +294,19 @@ async function applyDeskCode() {
 function clearDeskCode() {
   appliedDesk = null;
   sessionStorage.removeItem('ps_desk');
+  cart.forEach(item => delete item.overridePrice);
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
   const input = document.getElementById('deskCode');
   if (input) input.value = '';
   renderCheckout();
 }
 
 function lineUnit(item) {
+  if (appliedDesk && appliedDesk.override && item.overridePrice != null) {
+    return item.overridePrice;
+  }
   if (!appliedDesk) return item.price;
-  const client = appliedDesk.prices[item.id];
+  const client = appliedDesk.prices && appliedDesk.prices[item.id];
   return client != null ? client : item.price;
 }
 
@@ -305,7 +319,8 @@ function renderCheckout() {
   if (!appliedDesk) {
     const saved = sessionStorage.getItem('ps_desk');
     if (saved && DESKS[saved]) {
-      appliedDesk = { code: saved, label: DESKS[saved].label, prices: DESKS[saved].prices };
+      const desk = DESKS[saved];
+      appliedDesk = { code: saved, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
     }
   }
   if (deskEl) {
@@ -326,9 +341,12 @@ function renderCheckout() {
     retail += item.price * item.qty;
     due += unit * item.qty;
     const was = unit < item.price ? `<p class="text-xs text-gray-400 line-through">${money(item.price)}</p>` : '';
+    const priceInput = (appliedDesk && appliedDesk.override)
+      ? `<input type="number" step="0.01" min="0" value="${unit.toFixed(2)}" onchange="updateOverridePrice('${item.id}', this.value)" class="w-20 border border-gray-300 rounded px-1 py-0.5 text-sm text-right ml-2">`
+      : `<p class="font-semibold">${money(unit * item.qty)}</p>`;
     return `<div class="flex items-center justify-between py-3 border-b border-gray-100">
       <div><p class="font-medium">${item.name}</p><p class="text-xs text-gray-500">${item.size} × ${item.qty}</p></div>
-      <div class="text-right">${was}<p class="font-semibold">${money(unit * item.qty)}</p></div>
+      <div class="text-right">${was}${priceInput}</div>
     </div>`;
   }).join('');
   const savings = retail - due;
