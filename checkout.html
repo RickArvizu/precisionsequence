@@ -64,7 +64,7 @@
           </label>
           <label class="flex items-center gap-3">
             <input type="radio" name="deliveryMethod" value="local" class="text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Local Drop-off</strong> — $1 per mile (max 25 miles)</span>
+            <span><strong>Local Drop-off</strong> — $1/mile under $100, $0.50/mile under $200, free over $200 (max 50 miles)</span>
           </label>
         </div>
         <div id="localMilesBox" class="mt-4 hidden">
@@ -153,9 +153,9 @@
   </footer>
 
   <script>
-    // Origin: approximate coordinates for Creekside Way / Sophie Lane area, New Braunfels TX 78130
     const ORIGIN_LAT = 29.7284;
     const ORIGIN_LNG = -98.0731;
+    const MAX_LOCAL_MILES = 50;
 
     function haversineMiles(lat1, lon1, lat2, lon2) {
       const R = 3958.8;
@@ -194,7 +194,7 @@
         const destLng = parseFloat(data[0].lon);
         let miles = haversineMiles(ORIGIN_LAT, ORIGIN_LNG, destLat, destLng);
         miles = Math.round(miles * 10) / 10;
-        if (miles > 25) miles = 25;
+        if (miles > MAX_LOCAL_MILES) miles = MAX_LOCAL_MILES;
         if (milesInput) milesInput.value = miles.toFixed(1);
         if (status) status.textContent = `Distance: ${miles.toFixed(1)} miles`;
         if (window.renderCheckout) renderCheckout();
@@ -219,8 +219,10 @@
       const method = getDeliveryMethod();
       if (method === 'pickup') return 0;
       if (method === 'local') {
-        const miles = Math.min(25, Math.max(0, parseFloat(document.getElementById('localMiles')?.value) || 0));
-        return miles;
+        const miles = Math.min(MAX_LOCAL_MILES, Math.max(0, parseFloat(document.getElementById('localMiles')?.value) || 0));
+        if (subtotal >= 200) return 0;
+        const rate = subtotal >= 100 ? 0.5 : 1;
+        return Math.round(miles * rate * 100) / 100;
       }
       if (subtotal >= 200) return 0;
       if (subtotal >= 100) return 10;
@@ -272,7 +274,7 @@
       const method = getDeliveryMethod();
       if (method === 'local') {
         const miles = parseFloat(document.getElementById('localMiles')?.value);
-        if (!miles || miles > 25) {
+        if (!miles || miles > MAX_LOCAL_MILES) {
           alert('Please calculate the distance for local drop-off first.');
           return;
         }
@@ -396,6 +398,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205y"></script>
+  <script src="script.js?v=20261205z"></script>
 </body>
 </html>
