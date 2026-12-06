@@ -64,19 +64,22 @@
           </label>
           <label class="flex items-center gap-3">
             <input type="radio" name="deliveryMethod" value="local" class="text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Local Drop-off</strong> — $1 per mile from 78130 (max 25 miles)</span>
+            <span><strong>Local Drop-off</strong> — $1 per mile from Creekside & Sophie Lane, 78130 (max 25 miles)</span>
           </label>
         </div>
         <div id="localMilesBox" class="mt-4 hidden">
-          <label class="block text-sm font-medium mb-1">Miles from 78130</label>
-          <input type="number" id="localMiles" min="0" max="25" step="0.1" placeholder="Enter miles (max 25)" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm" oninput="if(window.renderCheckout) renderCheckout()">
+          <label class="block text-sm font-medium mb-1">Miles from Creekside & Sophie Lane, 78130</label>
+          <input type="number" id="localMiles" min="0" max="25" step="0.1" placeholder="Auto-calculated from address" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm" oninput="if(window.renderCheckout) renderCheckout()">
+          <p class="text-xs text-gray-500 mt-1">Enter your full address above and we'll calculate the distance. You can adjust the miles if needed.</p>
+          <button type="button" onclick="calculateLocalMiles()" class="mt-2 text-sm text-forest underline">Calculate miles from address</button>
+          <p id="milesStatus" class="text-xs text-forest mt-1"></p>
         </div>
       </div>
 
       <!-- Shipping Address -->
       <div class="mt-8 border border-gray-200 rounded-xl p-6 bg-white">
         <h2 class="text-xl font-bold mb-4">Contact & Address</h2>
-        <p class="text-sm text-gray-500 mb-4">Required before payment.</p>
+        <p class="text-sm text-gray-500 mb-4">Required before payment. For local drop-off, enter the full delivery address.</p>
         <form id="shippingForm" class="space-y-3">
           <div class="grid sm:grid-cols-2 gap-3">
             <input type="text" id="shipName" required placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-2 text-sm">
@@ -150,6 +153,57 @@
   </footer>
 
   <script>
+    // Origin: approximate coordinates for Creekside Way / Sophie Lane area, New Braunfels TX 78130
+    const ORIGIN_LAT = 29.7284;
+    const ORIGIN_LNG = -98.0731;
+
+    function haversineMiles(lat1, lon1, lat2, lon2) {
+      const R = 3958.8; // Earth radius in miles
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    async function calculateLocalMiles() {
+      const status = document.getElementById('milesStatus');
+      const milesInput = document.getElementById('localMiles');
+      const addr = getShippingAddress();
+      const query = `${addr.street}, ${addr.city}, ${addr.state} ${addr.zip}`;
+
+      if (!addr.street || !addr.city || !addr.zip) {
+        if (status) status.textContent = 'Please enter a full street address first.';
+        return;
+      }
+
+      if (status) status.textContent = 'Calculating distance...';
+
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`, {
+          headers: { 'User-Agent': 'PrecisionSequenceCheckout/1.0' }
+        });
+        const data = await res.json();
+        if (!data || !data[0]) {
+          if (status) status.textContent = 'Could not find that address. Please enter miles manually.';
+          return;
+        }
+        const destLat = parseFloat(data[0].lat);
+        const destLng = parseFloat(data[0].lon);
+        let miles = haversineMiles(ORIGIN_LAT, ORIGIN_LNG, destLat, destLng);
+        miles = Math.round(miles * 10) / 10; // one decimal
+        if (miles > 25) miles = 25;
+        if (milesInput) milesInput.value = miles.toFixed(1);
+        if (status) status.textContent = `Calculated ${miles.toFixed(1)} miles from Creekside & Sophie Lane.`;
+        if (window.renderCheckout) renderCheckout();
+      } catch (err) {
+        console.error(err);
+        if (status) status.textContent = 'Could not calculate distance. Please enter miles manually.';
+      }
+    }
+
     function getDeliveryMethod() {
       return document.querySelector('input[name="deliveryMethod"]:checked')?.value || 'standard';
     }
@@ -220,7 +274,7 @@
       if (method === 'local') {
         const miles = parseFloat(document.getElementById('localMiles')?.value);
         if (!miles || miles > 25) {
-          alert('Please enter miles for local drop-off (max 25).');
+          alert('Please calculate or enter miles for local drop-off (max 25).');
           return;
         }
       }
@@ -279,7 +333,7 @@
             email: addr.email,
             phone: addr.phone,
             address: addressText,
-            delivery: deliveryLabel + (method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles)` : ''),
+            delivery: deliveryLabel + (method === 'local' ? ` (${document.getElementById('localMiles')?.value} miles from Creekside & Sophie Ln)` : ''),
             items: itemsText,
             promo: promoCode || 'None',
             total: totalText,
@@ -345,6 +399,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205w"></script>
+  <script src="script.js?v=20261205x"></script>
 </body>
 </html>
