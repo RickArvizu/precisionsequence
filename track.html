@@ -64,5 +64,39 @@
     });
   </script>
   <script src="script.js?v=20261205ad"></script>
+
+<script>
+(function() {
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const isChristmas = (month === 12 && day <= 27);
+  const isNewYear = (month === 12 && day > 27) || (month === 1 && day <= 5);
+  
+  if (isChristmas || isNewYear) {
+    const banner = document.createElement('div');
+    banner.className = 'holiday-banner' + (isNewYear ? ' newyear' : '');
+    banner.innerHTML = isChristmas 
+      ? '🎄 Happy Holidays from Precision Sequence — Ships from Texas 🎄'
+      : '🎉 Happy New Year from Precision Sequence — Ships from Texas 🎉';
+    document.body.prepend(banner);
+    
+    // Subtle snow / confetti
+    if (isChristmas) {
+      for (let i = 0; i < 30; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = '❄';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        flake.style.animationDelay = Math.random() * 5 + 's';
+        flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
+        document.body.appendChild(flake);
+      }
+    }
+  }
+})();
+</script>
+
 </body>
 </html>
