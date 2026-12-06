@@ -63,5 +63,39 @@
   <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto"><div class="p-5"><div class="flex justify-between mb-4"><h3 class="font-bold">Cart</h3><button onclick="toggleCart()" class="text-2xl">×</button></div><div id="cartItems" class="mb-4"></div><div class="border-t pt-4"><div class="flex justify-between mb-3"><span>Subtotal</span><span id="cartTotal" class="font-semibold">$0.00</span></div><button type="button" onclick="goCheckout()" class="w-full bg-forest text-white py-3 rounded-lg">Checkout</button><p id="cartNote" class="text-sm text-red-700 mt-2"></p></div></div></div>
   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
   <script src="script.js?v=20261205t"></script>
+
+<script>
+(function() {
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const isChristmas = (month === 12 && day <= 27);
+  const isNewYear = (month === 12 && day > 27) || (month === 1 && day <= 5);
+  
+  if (isChristmas || isNewYear) {
+    const banner = document.createElement('div');
+    banner.className = 'holiday-banner' + (isNewYear ? ' newyear' : '');
+    banner.innerHTML = isChristmas 
+      ? '🎄 Happy Holidays from Precision Sequence — Ships from Texas 🎄'
+      : '🎉 Happy New Year from Precision Sequence — Ships from Texas 🎉';
+    document.body.prepend(banner);
+    
+    // Subtle snow / confetti
+    if (isChristmas) {
+      for (let i = 0; i < 30; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = '❄';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        flake.style.animationDelay = Math.random() * 5 + 's';
+        flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
+        document.body.appendChild(flake);
+      }
+    }
+  }
+})();
+</script>
+
 </body>
 </html>
