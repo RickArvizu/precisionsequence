@@ -70,7 +70,7 @@
         <div id="localMilesBox" class="mt-4 hidden">
           <label class="block text-sm font-medium mb-1">Distance</label>
           <input type="text" id="localMiles" readonly class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm bg-gray-50" placeholder="Calculated from address">
-          <p class="text-xs text-gray-500 mt-1">Enter your full address below. Distance will be calculated automatically.</p>
+          <p class="text-xs text-gray-500 mt-1">Enter your full address below, then click Calculate distance.</p>
           <button type="button" onclick="calculateLocalMiles()" class="mt-2 text-sm text-forest underline">Calculate distance</button>
           <p id="milesStatus" class="text-xs text-forest mt-1"></p>
         </div>
@@ -182,17 +182,19 @@
       if (status) status.textContent = 'Calculating distance...';
 
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`, {
-          headers: { 'User-Agent': 'PrecisionSequenceCheckout/1.0' }
+        const res = await fetch('/api/geocode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: query }),
         });
         const data = await res.json();
-        if (!data || !data[0]) {
-          if (status) status.textContent = 'Could not find that address. Please try a more complete address.';
+
+        if (!res.ok || !data.lat) {
+          if (status) status.textContent = data.error || 'Could not find that address. Please try a more complete address.';
           return;
         }
-        const destLat = parseFloat(data[0].lat);
-        const destLng = parseFloat(data[0].lon);
-        let miles = haversineMiles(ORIGIN_LAT, ORIGIN_LNG, destLat, destLng);
+
+        let miles = haversineMiles(ORIGIN_LAT, ORIGIN_LNG, data.lat, data.lon);
         miles = Math.round(miles * 10) / 10;
         if (miles > MAX_LOCAL_MILES) miles = MAX_LOCAL_MILES;
         if (milesInput) milesInput.value = miles.toFixed(1);
@@ -398,6 +400,6 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205z"></script>
+  <script src="script.js?v=20261205aa"></script>
 </body>
 </html>
