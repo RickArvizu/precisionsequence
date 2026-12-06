@@ -37,30 +37,55 @@ html {
   border-radius: 3px;
 }
 
-/* Holiday Decorations */
+/* Big Christmas Decorations */
 .holiday-banner {
   background: linear-gradient(90deg, #c41e3a, #1b5e20, #c41e3a);
   color: white;
   text-align: center;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  position: relative;
-  z-index: 40;
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
-.holiday-banner.newyear {
-  background: linear-gradient(90deg, #1a1a2e, #16213e, #0f3460);
+.xmas-decoration {
+  position: fixed;
+  pointer-events: none;
+  z-index: 40;
+  font-size: 64px;
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4));
+}
+.reindeer { animation: prance 10s linear infinite; }
+.santa { animation: float 5s ease-in-out infinite; }
+.tree { animation: sway 3s ease-in-out infinite; }
+.snowman { animation: bounce 2.5s ease-in-out infinite; }
+@keyframes prance {
+  0% { transform: translateX(-120px); }
+  100% { transform: translateX(110vw); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-40px) rotate(8deg); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
 }
 .snowflake {
   position: fixed;
-  top: -10px;
+  top: -30px;
   color: #fff;
-  font-size: 1em;
   pointer-events: none;
-  z-index: 9999;
+  z-index: 45;
   animation: fall linear infinite;
-  opacity: 0.7;
+  text-shadow: 0 0 8px rgba(255,255,255,0.9);
 }
 @keyframes fall {
-  to { transform: translateY(100vh) rotate(360deg); }
+  to { transform: translateY(110vh) rotate(360deg); }
 }
