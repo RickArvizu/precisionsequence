@@ -90,53 +90,5 @@
   <script src="script.js?v=20261205aj"></script>
 
 
-<script>
-(function() {
-  const today = new Date();
-  if (!(today.getMonth() + 1 === 12 && today.getDate() <= 27)) return;
-
-  // Random decorations scattered through the page
-  const items = [
-    { emoji: '🎄', cls: 'tree-sway' },
-    { emoji: '🎄', cls: 'tree-sway' },
-    { emoji: '🎄', cls: 'tree-sway' },
-    { emoji: '🎅', cls: 'santa-float' },
-    { emoji: '🎅', cls: 'santa-float' },
-    { emoji: '⛄', cls: 'snowman-bounce' },
-    { emoji: '⛄', cls: 'snowman-bounce' },
-    { emoji: '🦌', cls: 'reindeer-float' },
-    { emoji: '🦌', cls: 'reindeer-float' },
-    { emoji: '🎁', cls: '' },
-    { emoji: '🔔', cls: '' }
-  ];
-
-  items.forEach((d, i) => {
-    const el = document.createElement('div');
-    el.className = 'xmas-item ' + d.cls;
-    el.textContent = d.emoji;
-    // Random position
-    el.style.left = (Math.random() * 85 + 5) + '%';
-    el.style.top = (Math.random() * 70 + 15) + 'vh';
-    if (d.cls.includes('reindeer')) {
-      el.style.top = (Math.random() * 40 + 20) + 'vh';
-      el.style.animationDelay = (Math.random() * -8) + 's';
-    }
-    document.body.appendChild(el);
-  });
-
-  // Falling snow
-  for (let i = 0; i < 40; i++) {
-    const flake = document.createElement('div');
-    flake.className = 'snowflake';
-    flake.textContent = '❄';
-    flake.style.left = Math.random() * 100 + 'vw';
-    flake.style.animationDuration = (Math.random() * 7 + 6) + 's';
-    flake.style.animationDelay = Math.random() * 5 + 's';
-    flake.style.fontSize = (Math.random() * 14 + 12) + 'px';
-    document.body.appendChild(flake);
-  }
-})();
-</script>
-
 </body>
 </html>
