@@ -82,7 +82,7 @@
         <div class="space-y-4">
           <label class="flex items-start gap-3">
             <input type="radio" name="deliveryMethod" value="standard" checked class="mt-1 text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Standard Delivery</strong> — $15 under $100, $10 under $200, free over $200</span>
+            <span><strong>Standard Delivery</strong> — $15 under $100, $10 under $250, free over $250</span>
           </label>
           <label class="flex items-start gap-3">
             <input type="radio" name="deliveryMethod" value="pickup" class="mt-1 text-forest" onchange="updateDeliveryUI()">
@@ -90,7 +90,7 @@
           </label>
           <label class="flex items-start gap-3">
             <input type="radio" name="deliveryMethod" value="local" class="mt-1 text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Local Drop-off</strong> — $1/mile under $100, $0.50/mile under $200, free over $200 (max 50 miles)</span>
+            <span><strong>Local Drop-off</strong> — $1/mile under $100, $0.50/mile under $250, free over $250 (max 50 miles)</span>
           </label>
         </div>
         <div id="localMilesBox" class="mt-4 hidden">
@@ -250,11 +250,11 @@
       if (method === 'pickup') return 0;
       if (method === 'local') {
         const miles = Math.min(MAX_LOCAL_MILES, Math.max(0, parseFloat(document.getElementById('localMiles')?.value) || 0));
-        if (subtotal >= 200) return 0;
+        if (subtotal >= 250) return 0;
         const rate = subtotal >= 100 ? 0.5 : 1;
         return Math.round(miles * rate * 100) / 100;
       }
-      if (subtotal >= 200) return 0;
+      if (subtotal >= 250) return 0;
       if (subtotal >= 100) return 10;
       return 15;
     }
@@ -428,7 +428,7 @@
       }
     });
   </script>
-  <script src="script.js?v=20261207green"></script>
+  <script src="script.js?v=20261207ship"></script>
 
 </body>
 </html>

@@ -3,7 +3,7 @@
 const TAX_RATE = 0.0625; // 6.25%
 
 function getShippingCost(subtotal) {
-  if (subtotal >= 200) return 0;
+  if (subtotal >= 250) return 0;
   if (subtotal >= 100) return 10;
   return 15;
 }
@@ -126,7 +126,7 @@ function renderProductPage() {
           <ul class="ps-checks">
             <li>Independent third-party testing</li>
             <li>Ships from Texas</li>
-            <li>Free shipping on orders over $200</li>
+            <li>Free shipping on orders over $250</li>
           </ul>
           <p class="ps-fine"><strong>FOR RESEARCH PURPOSE ONLY.</strong> Not for human or animal consumption. Not FDA-approved.</p>
           <a class="ps-back" href="shop.html">Back to shop</a>
@@ -573,7 +573,7 @@ function showMore(id) {
         '<ul class="ps-checks">' +
           '<li>Independent third-party testing</li>' +
           '<li>Ships from Texas</li>' +
-          '<li>Free shipping on orders over $200</li>' +
+          '<li>Free shipping on orders over $250</li>' +
         '</ul>' +
         '<button type="button" class="ps-btn" onclick="closeQuick(); addToCart(\'' + p.id + '\', 1)">Add to cart</button>' +
         '<a class="ps-back" href="product.html?id=' + p.id + '">View product</a>' +
