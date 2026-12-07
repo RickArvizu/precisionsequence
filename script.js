@@ -52,32 +52,41 @@ function checkAge() {
   }
 }
 
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+}
+
+function productCard(p) {
+  const src = esc(p.img);
+  return `<article class="ps-card">
+    <a class="ps-card-media" href="product.html?id=${p.id}"><img src="${src}" alt="${esc(p.name)}" loading="lazy" onerror="this.src='vial-nad.jpg'"></a>
+    <div class="ps-card-body">
+      <p class="ps-meta">${esc(p.category)}</p>
+      <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+      <p class="ps-meta">${esc(p.size)} · ${esc(p.purity)}</p>
+      <p class="ps-price">$${p.price.toFixed(2)}</p>
+      <button type="button" class="ps-btn" onclick="addToCart('${p.id}', 1)">Add to cart</button>
+    </div>
+  </article>`;
+}
+
 function renderProducts(containerId = 'productGrid', limit = 8) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  const productsToShow = limit ? PRODUCTS.slice(0, limit) : PRODUCTS;
-  const isShop = containerId === 'allProducts';
-  container.innerHTML = productsToShow.map(p => `
-    <div class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-forest transition">
-      <a href="product.html?id=${p.id}" class="bg-white flex items-center justify-center p-4 h-56">
-        <img src="${p.img}" alt="${p.name}" class="h-full object-contain" onerror="this.src='vial-nad.jpg'">
-      </a>
-      <div class="p-4 flex flex-col flex-1 bg-white border-t border-gray-100">
-        <span class="text-[10px] font-semibold uppercase tracking-wide text-forest mb-1">${p.category}</span>
-        <a href="product.html?id=${p.id}" class="font-semibold text-base mb-1 text-gray-900 hover:text-forest">${p.name}</a>
-        <p class="text-xs text-gray-500 mb-2">${p.size} • ${p.purity}</p>
-        <p class="text-xs text-gray-500 mb-3 flex-1 line-clamp-2">${p.description}</p>
-        <div class="flex items-center justify-between mt-auto">
-          <span class="text-lg font-bold text-gray-900">$${p.price.toFixed(2)}</span>
-          ${isShop
-            ? `<button type="button" onclick="addToCart('${p.id}')" class="bg-forest text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-forest-dark">Add to Cart</button>`
-            : `<a href="product.html?id=${p.id}" class="bg-forest text-white text-xs font-semibold px-3 py-2 rounded-lg">View</a>`
-          }
-        </div>
-      </div>
-    </div>
-  `).join('');
+  const productsToShow = containerId === 'allProducts'
+    ? catalogList()
+    : (limit ? PRODUCTS.slice(0, limit) : PRODUCTS.slice());
+  container.className = 'ps-grid';
+  container.innerHTML = productsToShow.length
+    ? productsToShow.map(productCard).join('')
+    : '<p class="ps-empty">No peptides match that search. Clear a filter or try another name.</p>';
+  const count = document.getElementById('resultCount');
+  if (count && containerId === 'allProducts') {
+    count.textContent = productsToShow.length + (productsToShow.length === 1 ? ' product' : ' products');
+  }
 }
+
+let pageQty = 1;
 
 function renderProductPage() {
   const params = new URLSearchParams(window.location.search);
@@ -85,40 +94,59 @@ function renderProductPage() {
   const product = PRODUCTS.find(p => p.id === id);
   const container = document.getElementById('productDetail');
   if (!container || !product) {
-    if (container) container.innerHTML = '<p class="text-center py-12">Product not found. <a href="shop.html" class="text-forest">Back to shop</a></p>';
+    if (container) container.innerHTML = '<p class="ps-empty">Product not found. <a href="shop.html">Back to shop</a></p>';
     return;
   }
-  document.title = `${product.name} - ${product.size} | Research Peptide | Precision Sequence`;
+  pageQty = 1;
+  document.title = `${product.name} - ${product.size} | Precision Sequence`;
+  const src = esc(product.img);
+  const related = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id);
+  const more = (related.length ? related : PRODUCTS.filter(p => p.id !== product.id)).slice(0, 4);
   container.innerHTML = `
-    <div class="max-w-5xl mx-auto py-10 px-4">
-      <div class="grid md:grid-cols-2 gap-10 mb-12">
-        <div class="bg-white border border-gray-200 rounded-xl flex items-center justify-center p-8">
-          <img src="${product.img}" alt="${product.name}" class="max-h-80 object-contain" onerror="this.src='vial-nad.jpg'">
-        </div>
+    <div class="ps-wrap">
+      <div class="ps-pdp">
+        <div class="ps-pdp-media"><img src="${src}" alt="${esc(product.name)}" onerror="this.src='vial-nad.jpg'"></div>
         <div>
-          <p class="text-forest text-sm font-semibold uppercase tracking-wide mb-2">${product.category}</p>
-          <h1 class="text-3xl font-bold mb-2">${product.name}</h1>
-          <p class="text-gray-500 mb-4">${product.size} • ${product.purity} Purity</p>
-          <p class="text-gray-600 mb-6">${product.description}</p>
-          <p class="text-sm text-gray-500 mb-6"><strong>FOR RESEARCH PURPOSE ONLY.</strong> Not for human or animal consumption. Not FDA-approved.</p>
-          <div class="flex items-center gap-4 mb-6">
-            <span class="text-3xl font-bold">$${product.price.toFixed(2)}</span>
+          <p class="ps-eyebrow">${esc(product.category)}</p>
+          <h1>${esc(product.name)}</h1>
+          <p class="ps-meta">${esc(product.size)} · ${esc(product.purity)} purity</p>
+          <p class="ps-price-lg">$${product.price.toFixed(2)}</p>
+          <p class="ps-desc">${esc(product.description)}</p>
+          <div class="ps-qty">
+            <button type="button" onclick="bumpQty(-1)" aria-label="Decrease">−</button>
+            <span id="qtyVal">1</span>
+            <button type="button" onclick="bumpQty(1)" aria-label="Increase">+</button>
           </div>
-          <button onclick="addToCart('${product.id}')" class="bg-forest hover:bg-forest-dark text-white font-semibold px-8 py-3 rounded-lg">Add to Cart</button>
-          <a href="shop.html" class="block mt-4 text-forest text-sm">← Back to Shop</a>
+          <button type="button" class="ps-btn" onclick="addToCart('${product.id}', pageQty)">Add to cart</button>
+          <ul class="ps-checks">
+            <li>Independent third-party testing</li>
+            <li>Ships from Texas</li>
+            <li>Free shipping on orders over $200</li>
+          </ul>
+          <p class="ps-fine"><strong>FOR RESEARCH PURPOSE ONLY.</strong> Not for human or animal consumption. Not FDA-approved.</p>
+          <a class="ps-back" href="shop.html">Back to shop</a>
         </div>
       </div>
+      <div class="ps-section-head"><h2>Related</h2></div>
+      <div class="ps-grid">${more.map(productCard).join('')}</div>
     </div>
   `;
 }
 
-function addToCart(productId) {
+function bumpQty(delta) {
+  pageQty = Math.max(1, Math.min(20, pageQty + delta));
+  const el = document.getElementById('qtyVal');
+  if (el) el.textContent = String(pageQty);
+}
+
+function addToCart(productId, qty) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product) return;
+  const add = Math.max(1, Number(qty) || 1);
   const existing = cart.find(item => item.id === productId);
-  if (existing) { existing.qty += 1; } else {
+  if (existing) { existing.qty += add; } else {
     const { img, ...rest } = product;
-    cart.push({ ...rest, qty: 1 });
+    cart.push({ ...rest, qty: add });
   }
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
@@ -176,7 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAge();
   renderProducts();
   updateCartUI();
-  if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
+  if (document.getElementById('shopSearch')) initCatalog();
+  else if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
   if (document.getElementById('productDetail')) renderProductPage();
   if (document.getElementById('checkoutApp')) renderCheckout();
 });
@@ -373,3 +402,143 @@ function renderCheckout() {
   `;
   if (squareTotalEl) squareTotalEl.textContent = money(grandTotal);
 }
+
+const catalog = { q: '', cat: 'All', sort: 'featured', price: 'all' };
+
+function priceBand(price, band) {
+  if (band === 'u80') return price < 80;
+  if (band === 'mid') return price >= 80 && price <= 120;
+  if (band === 'high') return price > 120;
+  return true;
+}
+
+function catalogList() {
+  const q = catalog.q.trim().toLowerCase();
+  let list = PRODUCTS.filter(function (p) {
+    const hay = (p.name + ' ' + p.category + ' ' + p.size + ' ' + p.description).toLowerCase();
+    if (q && hay.indexOf(q) === -1) return false;
+    if (catalog.cat !== 'All' && p.category !== catalog.cat) return false;
+    if (!priceBand(p.price, catalog.price)) return false;
+    return true;
+  });
+  if (catalog.sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  if (catalog.sort === 'low') list.sort(function (a, b) { return a.price - b.price; });
+  if (catalog.sort === 'high') list.sort(function (a, b) { return b.price - a.price; });
+  return list;
+}
+
+function syncCatalogUrl() {
+  if (!document.getElementById('allProducts')) return;
+  const params = new URLSearchParams();
+  if (catalog.q) params.set('q', catalog.q);
+  if (catalog.cat !== 'All') params.set('cat', catalog.cat);
+  if (catalog.sort !== 'featured') params.set('sort', catalog.sort);
+  if (catalog.price !== 'all') params.set('price', catalog.price);
+  const qs = params.toString();
+  history.replaceState(null, '', qs ? ('shop.html?' + qs) : 'shop.html');
+}
+
+function chip(label, on, fn) {
+  return '<button type="button" class="ps-chip' + (on ? ' on' : '') + '" onclick="' + fn + '">' + label + '</button>';
+}
+
+function paintCatalog() {
+  const cats = ['All'].concat(PRODUCTS.map(function (p) { return p.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+  const catBox = document.getElementById('catFilters');
+  if (catBox) {
+    catBox.innerHTML = cats.map(function (c) {
+      return chip(esc(c), c === catalog.cat, "setCat('" + encodeURIComponent(c) + "')");
+    }).join('');
+  }
+  const priceBox = document.getElementById('priceFilters');
+  if (priceBox) {
+    const bands = [['all', 'Any price'], ['u80', 'Under $80'], ['mid', '$80–$120'], ['high', 'Over $120']];
+    priceBox.innerHTML = bands.map(function (b) {
+      return chip(b[1], catalog.price === b[0], "setPrice('" + b[0] + "')");
+    }).join('');
+  }
+  const sort = document.getElementById('sortSelect');
+  if (sort) sort.value = catalog.sort;
+  const input = document.getElementById('shopSearch');
+  if (input && input.value !== catalog.q) input.value = catalog.q;
+}
+
+function initCatalog() {
+  if (!document.getElementById('allProducts')) return;
+  const params = new URLSearchParams(location.search);
+  catalog.q = params.get('q') || '';
+  catalog.cat = params.get('cat') || 'All';
+  catalog.sort = params.get('sort') || 'featured';
+  catalog.price = params.get('price') || 'all';
+  const input = document.getElementById('shopSearch');
+  if (input && !input.dataset.bound) {
+    input.dataset.bound = '1';
+    input.addEventListener('input', function () {
+      catalog.q = input.value;
+      renderProducts('allProducts', 0);
+      syncCatalogUrl();
+    });
+  }
+  const sort = document.getElementById('sortSelect');
+  if (sort && !sort.dataset.bound) {
+    sort.dataset.bound = '1';
+    sort.addEventListener('change', function () {
+      catalog.sort = sort.value;
+      renderProducts('allProducts', 0);
+      syncCatalogUrl();
+    });
+  }
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+
+function setCat(cat) {
+  catalog.cat = decodeURIComponent(cat);
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+function setPrice(band) {
+  catalog.price = band;
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+
+function openCatalogSearch() {
+  const pop = document.getElementById('psSearch');
+  if (!pop) {
+    if (document.getElementById('shopSearch')) {
+      document.getElementById('shopSearch').focus();
+      return;
+    }
+    location.href = 'shop.html';
+    return;
+  }
+  pop.classList.add('open');
+  const input = document.getElementById('headerSearch');
+  if (input) { input.value = catalog.q || ''; input.focus(); }
+}
+function closeCatalogSearch() {
+  const pop = document.getElementById('psSearch');
+  if (pop) pop.classList.remove('open');
+}
+function submitCatalogSearch(event) {
+  event.preventDefault();
+  const input = document.getElementById('headerSearch');
+  const q = input ? input.value.trim() : '';
+  closeCatalogSearch();
+  if (document.getElementById('allProducts')) {
+    catalog.q = q;
+    const shopInput = document.getElementById('shopSearch');
+    if (shopInput) shopInput.value = q;
+    renderProducts('allProducts', 0);
+    syncCatalogUrl();
+    return;
+  }
+  location.href = q ? ('shop.html?q=' + encodeURIComponent(q)) : 'shop.html';
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeCatalogSearch();
+});

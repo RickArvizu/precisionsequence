@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout | Precision Sequence</title>
   <meta name="description" content="Checkout for Precision Sequence research peptides.">
+  <link rel="stylesheet" href="styles.css?v=20261207shop">
   <link rel="icon" type="image/jpeg" href="precisionsequence logo.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -30,26 +31,27 @@
       <button onclick="window.location.href='https://google.com'" class="w-full mt-3 border border-gray-300 py-4 rounded-lg text-gray-700 text-base">I AM UNDER 21</button>
     </div>
   </div>
-  <header class="bg-forest-dark text-white sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 h-32 flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <a href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-28 w-auto bg-white rounded px-2"></a>
-        <div class="hidden sm:flex items-center gap-2 bg-white/10 rounded-lg px-3 py-2">
-          <img src="texas-flag-waving.gif" alt="Texas" class="h-8 w-auto rounded">
-          <span class="text-sm font-semibold tracking-wide">Ships from TEXAS</span>
-        </div>
-      </div>
-      <nav class="hidden md:flex items-center gap-6 text-sm">
-        <a href="index.html" class="hover:text-green-accent">Home</a>
-        <a href="shop.html" class="hover:text-green-accent">Shop All Peptides</a>
-        <a href="quality.html" class="hover:text-green-accent">Quality</a>
-        <a href="about.html" class="hover:text-green-accent">About</a>
-        <a href="contact.html" class="hover:text-green-accent">Contact</a>
-        <a href="track.html" class="hover:text-green-accent">Track Order</a>
-      </nav>
-      <a href="checkout.html" class="text-sm font-semibold text-green-accent">Checkout</a>
-    </div>
-  </header>
+  <div class="ps-top">Ships from Texas · Third-party lab tested · Free shipping over $200</div>
+<header class="ps-header">
+  <button class="ps-menu" type="button" onclick="document.getElementById('psMobile').classList.toggle('open')">Menu</button>
+  <nav class="ps-nav"><a href="index.html" class="">Home</a><a href="shop.html" class="">Shop</a><a href="quality.html" class="">Quality</a><a href="about.html" class="">About</a><a href="contact.html" class="">Contact</a><a href="track.html" class="">Track Order</a></nav>
+  <a class="ps-logo" href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence"></a>
+  <div class="ps-tools">
+    <img src="texas-flag-waving.gif" alt="" class="ps-flag">
+    <span class="ps-ship">Ships from Texas</span>
+    <button type="button" class="ps-icon" onclick="openCatalogSearch()">Search</button>
+    <a class="ps-promo-link" href="index.html#promoSection">Promo</a>
+    <a class="ps-promo-link on" href="checkout.html">Checkout</a>
+  </div>
+</header>
+<nav id="psMobile" class="ps-mobile"><a href="index.html" onclick="document.getElementById('psMobile').classList.remove('open')">Home</a><a href="shop.html" onclick="document.getElementById('psMobile').classList.remove('open')">Shop</a><a href="quality.html" onclick="document.getElementById('psMobile').classList.remove('open')">Quality</a><a href="about.html" onclick="document.getElementById('psMobile').classList.remove('open')">About</a><a href="contact.html" onclick="document.getElementById('psMobile').classList.remove('open')">Contact</a><a href="track.html" onclick="document.getElementById('psMobile').classList.remove('open')">Track Order</a></nav>
+<div id="psSearch" class="ps-searchpop" onclick="if(event.target===this)closeCatalogSearch()">
+  <form onsubmit="submitCatalogSearch(event)">
+    <input id="headerSearch" placeholder="Search peptides" aria-label="Search peptides">
+    <p>Press Enter to search the catalog.</p>
+  </form>
+</div>
+
   <main class="py-10 px-4 bg-white">
     <div id="checkoutApp" class="max-w-3xl mx-auto">
       <h1 class="text-3xl font-bold">Checkout</h1>
@@ -417,7 +419,7 @@
       }
     });
   </script>
-  <script src="script.js?v=20261205ah"></script>
+  <script src="script.js?v=20261207shop"></script>
 
 </body>
 </html>

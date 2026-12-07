@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact | Precision Sequence</title>
+  <link rel="stylesheet" href="styles.css?v=20261207shop">
   <link rel="icon" type="image/jpeg" href="precisionsequence logo.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,23 +25,27 @@
 
   <a href="index.html#promoSection" class="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-forest text-white px-3 py-4 rounded-l-lg shadow-lg hover:bg-forest-dark transition text-sm font-semibold" style="writing-mode: vertical-rl; text-orientation: mixed;">Click for promo code</a>
 
-  <header class="bg-forest-dark text-white sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-10 w-auto bg-white rounded px-1"></a>
-      <nav class="hidden md:flex items-center gap-6 text-sm">
-        <a href="index.html" class="hover:text-green-accent">Home</a>
-        <a href="shop.html" class="hover:text-green-accent">Shop All Peptides</a>
-        <a href="quality.html" class="hover:text-green-accent">Quality</a>
-        <a href="about.html" class="hover:text-green-accent">About</a>
-        <a href="contact.html" class="text-green-accent">Contact</a>
-        <a href="index.html#promoSection" class="bg-white text-forest font-semibold px-4 py-2 rounded-lg hover:bg-gray-100 transition">Promo Code</a>
-      </nav>
-      <button onclick="toggleCart()" class="relative p-2 hover:bg-white/10 rounded">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-        <span id="cartCount" class="absolute -top-1 -right-1 bg-green-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
-      </button>
-    </div>
-  </header>
+  <div class="ps-top">Ships from Texas · Third-party lab tested · Free shipping over $200</div>
+<header class="ps-header">
+  <button class="ps-menu" type="button" onclick="document.getElementById('psMobile').classList.toggle('open')">Menu</button>
+  <nav class="ps-nav"><a href="index.html" class="">Home</a><a href="shop.html" class="">Shop</a><a href="quality.html" class="">Quality</a><a href="about.html" class="">About</a><a href="contact.html" class="on">Contact</a><a href="track.html" class="">Track Order</a></nav>
+  <a class="ps-logo" href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence"></a>
+  <div class="ps-tools">
+    <img src="texas-flag-waving.gif" alt="" class="ps-flag">
+    <span class="ps-ship">Ships from Texas</span>
+    <button type="button" class="ps-icon" onclick="openCatalogSearch()">Search</button>
+    <a class="ps-promo-link" href="index.html#promoSection">Promo</a>
+    <button type="button" class="ps-icon" onclick="toggleCart()">Cart <span id="cartCount" class="ps-count">0</span></button>
+  </div>
+</header>
+<nav id="psMobile" class="ps-mobile"><a href="index.html" onclick="document.getElementById('psMobile').classList.remove('open')">Home</a><a href="shop.html" onclick="document.getElementById('psMobile').classList.remove('open')">Shop</a><a href="quality.html" onclick="document.getElementById('psMobile').classList.remove('open')">Quality</a><a href="about.html" onclick="document.getElementById('psMobile').classList.remove('open')">About</a><a href="contact.html" onclick="document.getElementById('psMobile').classList.remove('open')">Contact</a><a href="track.html" onclick="document.getElementById('psMobile').classList.remove('open')">Track Order</a></nav>
+<div id="psSearch" class="ps-searchpop" onclick="if(event.target===this)closeCatalogSearch()">
+  <form onsubmit="submitCatalogSearch(event)">
+    <input id="headerSearch" placeholder="Search peptides" aria-label="Search peptides">
+    <p>Press Enter to search the catalog.</p>
+  </form>
+</div>
+
   <main class="py-12 px-4">
     <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
       <div>
@@ -77,7 +82,7 @@
     });
   </script>
   <script src="https://web3forms.com/client/script.js" async defer></script>
-  <script src="script.js?v=20261205t"></script>
+  <script src="script.js?v=20261207shop"></script>
 
 </body>
 </html>
