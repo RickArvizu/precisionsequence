@@ -55,6 +55,10 @@ export default async function handler(req, res) {
     payload.order = {
       location_id: locationId,
       line_items: orderLineItems,
+      pricing_options: {
+        auto_apply_discounts: false,
+        auto_apply_taxes: false,
+      },
       note: orderNote,
     };
   } else {

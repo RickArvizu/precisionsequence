@@ -1,7 +1,5 @@
 // Precision Sequence - Main Script
 
-const TAX_RATE = 0.0625; // 6.25%
-
 function getShippingCost(subtotal) {
   if (subtotal >= 250) return 0;
   if (subtotal >= 100) return 10;
@@ -167,7 +165,6 @@ function updateCartUI() {
   if (countEl) countEl.textContent = totalQty;
   const itemsEl = document.getElementById('cartItems');
   const subtotalEl = document.getElementById('cartSubtotal');
-  const taxEl = document.getElementById('cartTax');
   const totalEl = document.getElementById('cartTotal');
   if (itemsEl) {
     if (cart.length === 0) {
@@ -182,11 +179,8 @@ function updateCartUI() {
     }
   }
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-  const tax = subtotal * TAX_RATE;
-  const grandTotal = subtotal + tax;
   if (subtotalEl) subtotalEl.textContent = money(subtotal);
-  if (taxEl) taxEl.textContent = money(tax);
-  if (totalEl) totalEl.textContent = money(grandTotal);
+  if (totalEl) totalEl.textContent = money(subtotal);
 }
 
 function removeFromCart(productId) {
@@ -392,14 +386,12 @@ function renderCheckout() {
     </div>`;
   }).join('');
   const savings = retail - due;
-  const tax = due * TAX_RATE;
   const delivery = (typeof getDeliveryCost === 'function') ? getDeliveryCost(due) : getShippingCost(due);
-  const grandTotal = due + tax + delivery;
+  const grandTotal = due + delivery;
   summaryEl.innerHTML = `
     ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
     <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
     <div class="flex justify-between text-sm mt-2"><span>Subtotal</span><span>${money(due)}</span></div>
-    <div class="flex justify-between text-sm"><span>Tax (6.25%)</span><span>${money(tax)}</span></div>
     <div class="flex justify-between text-sm"><span>Delivery</span><span>${delivery === 0 ? 'Free' : money(delivery)}</span></div>
     <div class="flex justify-between text-lg font-bold mt-2"><span>Total due</span><span>${money(grandTotal)}</span></div>
     <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
