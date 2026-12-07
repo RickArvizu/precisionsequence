@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Track Order | Precision Sequence</title>
-  <link rel="stylesheet" href="styles.css?v=20261207more">
+  <link rel="stylesheet" href="styles.css?v=20261207green">
   <link rel="icon" type="image/jpeg" href="precisionsequence logo.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,19 +23,28 @@
       <button onclick="window.location.href='https://google.com'" class="w-full mt-2 border border-gray-300 py-3 rounded-lg text-gray-700">I AM UNDER 21</button>
     </div>
   </div>
-  <div class="ps-top">Ships from Texas · Third-party lab tested · Free shipping over $200</div>
-<header class="ps-header">
-  <button class="ps-menu" type="button" onclick="document.getElementById('psMobile').classList.toggle('open')">Menu</button>
-  <nav class="ps-nav"><a href="index.html" class="">Home</a><a href="shop.html" class="">Shop</a><a href="quality.html" class="">Quality</a><a href="about.html" class="">About</a><a href="contact.html" class="">Contact</a><a href="track.html" class="on">Track Order</a></nav>
-  <a class="ps-logo" href="index.html"><img src="precisionsequence logo.jpg" alt="Precision Sequence"></a>
-  <div class="ps-tools">
-    <img src="texas-flag-waving.gif" alt="" class="ps-flag">
-    <span class="ps-ship">Ships from Texas</span>
-    <button type="button" class="ps-icon" onclick="openCatalogSearch()">Search</button>
-    <a class="ps-promo-link" href="index.html#promoSection">Promo</a>
-    <button type="button" class="ps-icon" onclick="toggleCart()">Cart <span id="cartCount" class="ps-count">0</span></button>
-  </div>
-</header>
+  <header class="bg-forest-dark text-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 h-24 md:h-32 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="lg:hidden text-sm font-semibold" onclick="document.getElementById('psMobile').classList.toggle('open')">Menu</button>
+        <a href="index.html" class="shrink-0"><img src="precisionsequence logo.jpg" alt="Precision Sequence" class="h-16 md:h-28 w-auto bg-white rounded px-2"></a>
+        <div class="hidden md:flex items-center gap-2 bg-white/10 rounded-lg px-3 py-2">
+          <img src="texas-flag-waving.gif" alt="Texas" class="h-8 w-auto rounded">
+          <span class="text-sm font-semibold tracking-wide whitespace-nowrap">Ships from TEXAS</span>
+        </div>
+      </div>
+      <nav class="hidden lg:flex items-center gap-5 text-sm">
+        <a href="index.html" class="hover:text-green-accent">Home</a><a href="shop.html" class="hover:text-green-accent">Shop All Peptides</a><a href="quality.html" class="hover:text-green-accent">Quality</a><a href="about.html" class="hover:text-green-accent">About</a><a href="contact.html" class="hover:text-green-accent">Contact</a><a href="track.html" class="text-green-accent font-semibold">Track Order</a><a href="index.html#promoSection" class="bg-white text-forest font-semibold px-4 py-2 rounded-lg hover:bg-gray-100">Promo Code</a>
+      </nav>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="openCatalogSearch()" class="px-2 py-2 hover:bg-white/10 rounded text-sm">Search</button>
+        <button type="button" onclick="toggleCart()" class="relative p-2 hover:bg-white/10 rounded" aria-label="Cart">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span id="cartCount" class="absolute -top-1 -right-1 bg-green-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
 <nav id="psMobile" class="ps-mobile"><a href="index.html" onclick="document.getElementById('psMobile').classList.remove('open')">Home</a><a href="shop.html" onclick="document.getElementById('psMobile').classList.remove('open')">Shop</a><a href="quality.html" onclick="document.getElementById('psMobile').classList.remove('open')">Quality</a><a href="about.html" onclick="document.getElementById('psMobile').classList.remove('open')">About</a><a href="contact.html" onclick="document.getElementById('psMobile').classList.remove('open')">Contact</a><a href="track.html" onclick="document.getElementById('psMobile').classList.remove('open')">Track Order</a></nav>
 <div id="psSearch" class="ps-searchpop" onclick="if(event.target===this)closeCatalogSearch()">
   <form onsubmit="submitCatalogSearch(event)">
@@ -73,7 +82,7 @@
       }, 500);
     });
   </script>
-  <script src="script.js?v=20261207more"></script>
+  <script src="script.js?v=20261207green"></script>
 
 </body>
 </html>

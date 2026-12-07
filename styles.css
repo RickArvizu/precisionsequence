@@ -54,8 +54,8 @@ body { font-family: Outfit, Inter, system-ui, sans-serif; }
 .ps-count { background:#171717; color:#fff; border-radius:99px; min-width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; padding:0 5px; }
 .ps-menu { display:none; background:none; border:0; font-weight:700; cursor:pointer; }
 .ps-mobile { display:none; }
-.ps-mobile.open { display:flex; position:fixed; inset:108px 0 0 0; background:#fff; z-index:45; flex-direction:column; gap:16px; padding:22px; font-family:Fraunces, Georgia, serif; font-size:26px; }
-.ps-mobile a { color:#141414; text-decoration:none; }
+.ps-mobile.open { display:flex; position:fixed; inset:128px 0 0 0; background:#0D3B12; z-index:45; flex-direction:column; gap:16px; padding:22px; font-family:Fraunces, Georgia, serif; font-size:26px; }
+.ps-mobile a { color:#fff; text-decoration:none; }
 .ps-wrap { max-width:1180px; margin:0 auto; padding:28px 22px 64px; }
 .ps-promos { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:8px; }
 .ps-promo { border-radius:18px; padding:28px 28px 24px; min-height:190px; }
