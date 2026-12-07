@@ -53,7 +53,11 @@ function checkAge() {
 }
 
 function esc(s) {
-  return String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&' + 'amp;')
+    .replace(/</g, '&' + 'lt;')
+    .replace(/>/g, '&' + 'gt;')
+    .replace(/"/g, '&' + 'quot;');
 }
 
 function productCard(p) {
@@ -66,6 +70,7 @@ function productCard(p) {
       <p class="ps-meta">${esc(p.size)} · ${esc(p.purity)}</p>
       <p class="ps-price">$${p.price.toFixed(2)}</p>
       <button type="button" class="ps-btn" onclick="addToCart('${p.id}', 1)">Add to cart</button>
+      <button type="button" class="ps-more" onclick="showMore('${p.id}')">Show more</button>
     </div>
   </article>`;
 }
@@ -540,5 +545,47 @@ function submitCatalogSearch(event) {
   location.href = q ? ('shop.html?q=' + encodeURIComponent(q)) : 'shop.html';
 }
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeCatalogSearch();
+  if (e.key === 'Escape') { closeCatalogSearch(); closeQuick(); }
 });
+
+function showMore(id) {
+  const p = PRODUCTS.find(function (item) { return item.id === id; });
+  if (!p) return;
+  let modal = document.getElementById('psQuick');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'psQuick';
+    modal.className = 'ps-quick';
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeQuick(); });
+    document.body.appendChild(modal);
+  }
+  const src = esc(p.img);
+  modal.innerHTML =
+    '<div class="ps-quick-panel" role="dialog" aria-modal="true" aria-label="' + esc(p.name) + '">' +
+      '<button type="button" class="ps-quick-x" onclick="closeQuick()" aria-label="Close">&times;</button>' +
+      '<div class="ps-quick-copy">' +
+        '<p class="ps-eyebrow">' + esc(p.category) + '</p>' +
+        '<h2>' + esc(p.name) + '</h2>' +
+        '<p class="ps-quick-price">$' + p.price.toFixed(2) + '</p>' +
+        '<p class="ps-meta">' + esc(p.size) + ' · ' + esc(p.purity) + ' purity</p>' +
+        '<p class="ps-desc">' + esc(p.description) + '</p>' +
+        '<p class="ps-fine"><strong>For research purpose only.</strong> Not for human or animal consumption. Not FDA-approved.</p>' +
+        '<ul class="ps-checks">' +
+          '<li>Independent third-party testing</li>' +
+          '<li>Ships from Texas</li>' +
+          '<li>Free shipping on orders over $200</li>' +
+        '</ul>' +
+        '<button type="button" class="ps-btn" onclick="closeQuick(); addToCart(\'' + p.id + '\', 1)">Add to cart</button>' +
+        '<a class="ps-back" href="product.html?id=' + p.id + '">View product</a>' +
+      '</div>' +
+      '<div class="ps-quick-media"><img src="' + src + '" alt="' + esc(p.name) + '" onerror="this.src=\'vial-nad.jpg\'"></div>' +
+    '</div>';
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeQuick() {
+  const modal = document.getElementById('psQuick');
+  if (modal) modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
