@@ -224,17 +224,29 @@ function removeFromCart(productId) {
 function toggleCart() {
   const sidebar = document.getElementById('cartSidebar');
   const overlay = document.getElementById('cartOverlay');
-  if (!sidebar) return;
+  if (!sidebar) {
+    location.href = 'shop.html?cart=1';
+    return;
+  }
   const isOpen = !sidebar.classList.contains('translate-x-full');
-  if (isOpen) { sidebar.classList.add('translate-x-full'); overlay.classList.add('hidden'); }
-  else { sidebar.classList.remove('translate-x-full'); overlay.classList.remove('hidden'); updateCartUI(); }
+  if (isOpen) { sidebar.classList.add('translate-x-full'); if (overlay) overlay.classList.add('hidden'); }
+  else { sidebar.classList.remove('translate-x-full'); if (overlay) overlay.classList.remove('hidden'); updateCartUI(); }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const openCart = new URLSearchParams(location.search).get('cart') === '1';
   applyNadPhoto();
   checkAge();
   renderProducts();
   updateCartUI();
+  if (openCart) {
+    const sidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('cartOverlay');
+    if (sidebar) {
+      sidebar.classList.remove('translate-x-full');
+      if (overlay) overlay.classList.remove('hidden');
+    }
+  }
   if (document.getElementById('shopSearch')) initCatalog();
   else if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
   if (document.getElementById('productDetail')) renderProductPage();
