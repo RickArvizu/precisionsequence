@@ -58,6 +58,16 @@ function esc(s) {
     .replace(/"/g, '&' + 'quot;');
 }
 
+function priceInner(p) {
+  const sale = lineUnit(p);
+  if (sale < p.price - 0.001) return '<span class="ps-was">' + money(p.price) + '</span> ' + money(sale);
+  return money(p.price);
+}
+
+function priceMarkup(p, cls) {
+  return '<p class="' + (cls || 'ps-price') + '">' + priceInner(p) + '</p>';
+}
+
 function productCard(p) {
   const src = esc(p.img);
   return `<article class="ps-card">
@@ -66,7 +76,7 @@ function productCard(p) {
       <p class="ps-meta">${esc(p.category)}</p>
       <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
       <p class="ps-meta">${esc(p.size)} · ${esc(p.purity)}</p>
-      <p class="ps-price">$${p.price.toFixed(2)}</p>
+      ${priceMarkup(p)}
       <button type="button" class="ps-btn" onclick="addToCart('${p.id}', 1)">Add to cart</button>
       <button type="button" class="ps-more" onclick="showMore('${p.id}')">Show more</button>
     </div>
@@ -113,7 +123,7 @@ function renderProductPage() {
           <p class="ps-eyebrow">${esc(product.category)}</p>
           <h1>${esc(product.name)}</h1>
           <p class="ps-meta">${esc(product.size)} · ${esc(product.purity)} purity</p>
-          <p class="ps-price-lg">$${product.price.toFixed(2)}</p>
+          ${priceMarkup(product, 'ps-price-lg')}
           <p class="ps-desc">${esc(product.description)}</p>
           <div class="ps-qty">
             <button type="button" onclick="bumpQty(-1)" aria-label="Decrease">−</button>
@@ -170,18 +180,46 @@ function updateCartUI() {
     if (cart.length === 0) {
       itemsEl.innerHTML = '<p class="text-gray-500 text-sm text-center py-8">Your cart is empty</p>';
     } else {
-      itemsEl.innerHTML = cart.map(item => `
+      itemsEl.innerHTML = cart.map(item => {
+        const unit = lineUnit(item);
+        const line = unit * item.qty;
+        const was = unit < item.price - 0.001 ? `<p class="text-xs text-gray-400 line-through">${money(item.price * item.qty)}</p>` : '';
+        return `
         <div class="flex items-center justify-between py-3 border-b border-gray-100">
           <div><p class="font-medium text-sm text-gray-900">${item.name}</p><p class="text-xs text-gray-500">${item.size} × ${item.qty}</p></div>
-          <div class="text-right"><p class="font-medium text-gray-900">$${(item.price * item.qty).toFixed(2)}</p><button onclick="removeFromCart('${item.id}')" class="text-xs text-red-600">Remove</button></div>
-        </div>
-      `).join('');
+          <div class="text-right">${was}<p class="font-medium text-gray-900">${money(line)}</p><button onclick="removeFromCart('${item.id}')" class="text-xs text-red-600">Remove</button></div>
+        </div>`;
+      }).join('');
     }
   }
-  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-  if (subtotalEl) subtotalEl.textContent = money(subtotal);
-  if (totalEl) totalEl.textContent = money(subtotal);
-  renderShipCountdown(subtotal);
+  let retail = 0;
+  let due = 0;
+  cart.forEach(item => {
+    retail += item.price * item.qty;
+    due += lineUnit(item) * item.qty;
+  });
+  if (subtotalEl) subtotalEl.textContent = money(due);
+  if (totalEl) totalEl.textContent = money(due);
+  renderCartSavings(retail, due);
+  renderShipCountdown(due);
+}
+
+function renderCartSavings(retail, due) {
+  const savings = retail - due;
+  document.querySelectorAll('#cartSidebar').forEach(function (sidebar) {
+    const anchor = sidebar.querySelector('#cartTotal');
+    if (!anchor || !anchor.parentElement || !anchor.parentElement.parentElement) return;
+    let line = sidebar.querySelector('.ps-cart-save');
+    if (!line) {
+      line = document.createElement('div');
+      line.className = 'ps-cart-save';
+      anchor.parentElement.parentElement.insertBefore(line, anchor.parentElement);
+    }
+    line.innerHTML = savings > 0.009 && appliedDesk
+      ? '<div class="flex justify-between mb-1 text-sm text-gray-500"><span>Listed</span><span>' + money(retail) + '</span></div>'
+        + '<div class="flex justify-between mb-2 text-sm text-forest"><span>' + esc(appliedDesk.label) + '</span><span>−' + money(savings) + '</span></div>'
+      : '';
+  });
 }
 
 function shipCountdownHtml(subtotal) {
@@ -235,6 +273,7 @@ function toggleCart() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const openCart = new URLSearchParams(location.search).get('cart') === '1';
+  loadSavedDesk();
   applyNadPhoto();
   checkAge();
   renderProducts();
@@ -251,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
   if (document.getElementById('productDetail')) renderProductPage();
   if (document.getElementById('checkoutApp')) renderCheckout();
+  paintPromoNote();
 });
 
 function goCheckout() {
@@ -317,32 +357,66 @@ function updateOverridePrice(itemId, newPrice) {
   if (item) {
     item.overridePrice = parseFloat(newPrice) || 0;
     localStorage.setItem('ps_cart', JSON.stringify(cart));
-    renderCheckout();
+    refreshPrices();
   }
 }
 
-async function applyDeskCode() {
-  const input = document.getElementById('deskCode');
-  const note = document.getElementById('deskNote');
+function setPromoNote(text) {
+  ['shopPromoNote', 'deskNote'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text || '';
+  });
+}
+
+function loadSavedDesk() {
+  if (appliedDesk) return;
+  const saved = sessionStorage.getItem('ps_desk');
+  if (saved && DESKS[saved]) {
+    const desk = DESKS[saved];
+    appliedDesk = { code: saved, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
+  }
+}
+
+function paintPromoNote() {
+  const input = document.getElementById('shopPromo');
+  if (input && appliedDesk && document.activeElement !== input) input.value = appliedDesk.code;
+  const note = document.getElementById('shopPromoNote');
+  if (!note) return;
+  note.innerHTML = appliedDesk
+    ? esc(appliedDesk.label) + ' is applied. Prices include this code. <button type="button" class="underline" onclick="clearDeskCode()">Remove</button>'
+    : '';
+}
+
+function refreshPrices() {
+  updateCartUI();
+  if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
+  if (document.getElementById('productGrid')) renderProducts('productGrid', 8);
+  if (document.getElementById('productDetail')) renderProductPage();
+  if (document.getElementById('checkoutApp')) renderCheckout();
+  paintPromoNote();
+}
+
+async function applyDeskCode(inputId) {
+  const input = document.getElementById(inputId || 'deskCode') || document.getElementById('shopPromo');
   const code = cleanDeskCode(input && input.value);
   const desk = DESKS[code];
 
   if (!desk) {
     appliedDesk = null;
     sessionStorage.removeItem('ps_desk');
-    if (note) note.textContent = code ? 'That promo code is not active.' : 'Enter a promo code, or continue at the listed price.';
-    renderCheckout();
+    refreshPrices();
+    setPromoNote(code ? 'That promo code is not active.' : 'Enter a promo code, or continue at the listed price.');
     return;
   }
 
   if (code === 'WELCOME2027') {
     const email = prompt('Enter the email address that received the WELCOME2027 code:');
     if (!email || !email.includes('@')) {
-      if (note) note.textContent = 'A valid email is required for the welcome code.';
+      setPromoNote('A valid email is required for the welcome code.');
       return;
     }
 
-    if (note) note.textContent = 'Checking code...';
+    setPromoNote('Checking code...');
 
     try {
       const res = await fetch('/api/check-promo', {
@@ -355,20 +429,19 @@ async function applyDeskCode() {
       if (!data.valid) {
         appliedDesk = null;
         sessionStorage.removeItem('ps_desk');
-        if (note) note.textContent = data.message || 'This welcome code has already been used with that email.';
-        renderCheckout();
+        refreshPrices();
+        setPromoNote(data.message || 'This welcome code has already been used with that email.');
         return;
       }
     } catch (err) {
-      if (note) note.textContent = 'Could not verify the code. Please try again.';
+      setPromoNote('Could not verify the code. Please try again.');
       return;
     }
   }
 
   appliedDesk = { code, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
   sessionStorage.setItem('ps_desk', code);
-  if (note) note.textContent = '';
-  renderCheckout();
+  refreshPrices();
 }
 
 function clearDeskCode() {
@@ -376,9 +449,11 @@ function clearDeskCode() {
   sessionStorage.removeItem('ps_desk');
   cart.forEach(item => delete item.overridePrice);
   localStorage.setItem('ps_cart', JSON.stringify(cart));
-  const input = document.getElementById('deskCode');
-  if (input) input.value = '';
-  renderCheckout();
+  ['deskCode', 'shopPromo'].forEach(function (id) {
+    const input = document.getElementById(id);
+    if (input) input.value = '';
+  });
+  refreshPrices();
 }
 
 function lineUnit(item) {
@@ -461,12 +536,12 @@ function catalogList() {
     const hay = (p.name + ' ' + p.category + ' ' + p.size + ' ' + p.description).toLowerCase();
     if (q && hay.indexOf(q) === -1) return false;
     if (catalog.cat !== 'All' && p.category !== catalog.cat) return false;
-    if (!priceBand(p.price, catalog.price)) return false;
+    if (!priceBand(lineUnit(p), catalog.price)) return false;
     return true;
   });
   if (catalog.sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
-  if (catalog.sort === 'low') list.sort(function (a, b) { return a.price - b.price; });
-  if (catalog.sort === 'high') list.sort(function (a, b) { return b.price - a.price; });
+  if (catalog.sort === 'low') list.sort(function (a, b) { return lineUnit(a) - lineUnit(b); });
+  if (catalog.sort === 'high') list.sort(function (a, b) { return lineUnit(b) - lineUnit(a); });
   return list;
 }
 
@@ -604,7 +679,7 @@ function showMore(id) {
       '<div class="ps-quick-copy">' +
         '<p class="ps-eyebrow">' + esc(p.category) + '</p>' +
         '<h2>' + esc(p.name) + '</h2>' +
-        '<p class="ps-quick-price">$' + p.price.toFixed(2) + '</p>' +
+        '<p class="ps-quick-price">' + priceInner(p) + '</p>' +
         '<p class="ps-meta">' + esc(p.size) + ' · ' + esc(p.purity) + ' purity</p>' +
         '<p class="ps-desc">' + esc(p.description) + '</p>' +
         '<p class="ps-fine"><strong>For research purpose only.</strong> Not for human or animal consumption. Not FDA-approved.</p>' +
