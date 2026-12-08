@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout | Precision Sequence</title>
   <meta name="description" content="Checkout for Precision Sequence research peptides.">
-  <link rel="stylesheet" href="styles.css?v=20261207green">
+  <link rel="stylesheet" href="styles.css?v=20261207ship2">
   <link rel="icon" type="image/jpeg" href="precisionsequence logo.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@
         <div class="space-y-4">
           <label class="flex items-start gap-3">
             <input type="radio" name="deliveryMethod" value="standard" checked class="mt-1 text-forest" onchange="updateDeliveryUI()">
-            <span><strong>Standard Delivery</strong> — $15 under $100, $10 under $250, free over $250</span>
+            <span><strong>Standard Delivery</strong> — $17.95 on orders $100 or less, $12.95 from $101 to $250, free over $250</span>
           </label>
           <label class="flex items-start gap-3">
             <input type="radio" name="deliveryMethod" value="pickup" class="mt-1 text-forest" onchange="updateDeliveryUI()">
@@ -254,9 +254,9 @@
         const rate = subtotal >= 100 ? 0.5 : 1;
         return Math.round(miles * rate * 100) / 100;
       }
-      if (subtotal >= 250) return 0;
-      if (subtotal >= 100) return 10;
-      return 15;
+      if (subtotal > 250) return 0;
+      if (subtotal > 100) return 12.95;
+      return 17.95;
     }
 
     function getDeliveryLabel() {
@@ -428,7 +428,7 @@
       }
     });
   </script>
-  <script src="script.js?v=20261207notax"></script>
+  <script src="script.js?v=20261207ship2"></script>
 
 </body>
 </html>

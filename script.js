@@ -1,9 +1,9 @@
 // Precision Sequence - Main Script
 
 function getShippingCost(subtotal) {
-  if (subtotal >= 250) return 0;
-  if (subtotal >= 100) return 10;
-  return 15;
+  if (subtotal > 250) return 0;
+  if (subtotal > 100) return 12.95;
+  return 17.95;
 }
 
 const PRODUCTS = [
@@ -181,6 +181,30 @@ function updateCartUI() {
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
   if (subtotalEl) subtotalEl.textContent = money(subtotal);
   if (totalEl) totalEl.textContent = money(subtotal);
+  renderShipCountdown(subtotal);
+}
+
+function renderShipCountdown(subtotal) {
+  const itemsEl = document.getElementById('cartItems');
+  if (!itemsEl) return;
+  let bar = document.getElementById('shipCountdown');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'shipCountdown';
+    itemsEl.parentNode.insertBefore(bar, itemsEl);
+  }
+  const unlocked = subtotal > 250;
+  const leftCents = Math.max(0, 25001 - Math.round(subtotal * 100));
+  const left = leftCents / 100;
+  const pct = unlocked ? 100 : Math.min(100, (subtotal / 250.01) * 100);
+  const fee = getShippingCost(subtotal);
+  const message = subtotal <= 0
+    ? 'Free shipping on orders over $250'
+    : 'Add ' + money(left) + ' for free shipping';
+  const feeNote = unlocked || subtotal <= 0 ? '' : '<span class="ps-shipfee">Shipping ' + money(fee) + '</span>';
+  bar.innerHTML = unlocked
+    ? '<div class="ps-shipbar"><p>Free shipping unlocked</p><div class="ps-shiptrack"><span style="width:100%"></span></div></div>'
+    : '<div class="ps-shipbar"><p>' + message + '</p>' + feeNote + '<div class="ps-shiptrack"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
 }
 
 function removeFromCart(productId) {
