@@ -185,8 +185,16 @@ function updateCartUI() {
         const line = unit * item.qty;
         const was = unit < item.price - 0.001 ? `<p class="text-xs text-gray-400 line-through">${money(item.price * item.qty)}</p>` : '';
         return `
-        <div class="flex items-center justify-between py-3 border-b border-gray-100">
-          <div><p class="font-medium text-sm text-gray-900">${item.name}</p><p class="text-xs text-gray-500">${item.size} × ${item.qty}</p></div>
+        <div class="flex items-center justify-between gap-3 py-3 border-b border-gray-100">
+          <div>
+            <p class="font-medium text-sm text-gray-900">${item.name}</p>
+            <p class="text-xs text-gray-500">${item.size}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <button type="button" onclick="bumpCartQty('${item.id}', -1)" class="w-7 h-7 border border-gray-300 rounded text-sm" aria-label="Decrease quantity">−</button>
+              <span class="text-sm w-5 text-center">${item.qty}</span>
+              <button type="button" onclick="bumpCartQty('${item.id}', 1)" class="w-7 h-7 border border-gray-300 rounded text-sm" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
           <div class="text-right">${was}<p class="font-medium text-gray-900">${money(line)}</p><button onclick="removeFromCart('${item.id}')" class="text-xs text-red-600">Remove</button></div>
         </div>`;
       }).join('');
@@ -253,10 +261,25 @@ function renderShipCountdown(subtotal) {
   if (checkoutBar) checkoutBar.innerHTML = shipCountdownHtml(subtotal);
 }
 
+function bumpCartQty(productId, delta) {
+  const item = cart.find(function (entry) { return entry.id === productId; });
+  if (!item) return;
+  const next = item.qty + delta;
+  if (next < 1) {
+    removeFromCart(productId);
+    return;
+  }
+  item.qty = Math.min(99, next);
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
+  updateCartUI();
+  if (document.getElementById('checkoutApp')) renderCheckout();
+}
+
 function removeFromCart(productId) {
   cart = cart.filter(item => item.id !== productId);
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
+  if (document.getElementById('checkoutApp')) renderCheckout();
 }
 
 function toggleCart() {
