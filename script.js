@@ -184,15 +184,7 @@ function updateCartUI() {
   renderShipCountdown(subtotal);
 }
 
-function renderShipCountdown(subtotal) {
-  const itemsEl = document.getElementById('cartItems');
-  if (!itemsEl) return;
-  let bar = document.getElementById('shipCountdown');
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'shipCountdown';
-    itemsEl.parentNode.insertBefore(bar, itemsEl);
-  }
+function shipCountdownHtml(subtotal) {
   const unlocked = subtotal > 250;
   const leftCents = Math.max(0, 25001 - Math.round(subtotal * 100));
   const left = leftCents / 100;
@@ -202,9 +194,25 @@ function renderShipCountdown(subtotal) {
     ? 'Free shipping on orders over $250'
     : 'Add ' + money(left) + ' for free shipping';
   const feeNote = unlocked || subtotal <= 0 ? '' : '<span class="ps-shipfee">Shipping ' + money(fee) + '</span>';
-  bar.innerHTML = unlocked
-    ? '<div class="ps-shipbar"><p>Free shipping unlocked</p><div class="ps-shiptrack"><span style="width:100%"></span></div></div>'
-    : '<div class="ps-shipbar"><p>' + message + '</p>' + feeNote + '<div class="ps-shiptrack"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
+  if (unlocked) {
+    return '<div class="ps-shipbar"><p>Free shipping unlocked</p><div class="ps-shiptrack"><span style="width:100%"></span></div></div>';
+  }
+  return '<div class="ps-shipbar"><p>' + message + '</p>' + feeNote + '<div class="ps-shiptrack"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
+}
+
+function renderShipCountdown(subtotal) {
+  const itemsEl = document.getElementById('cartItems');
+  if (itemsEl) {
+    let bar = document.getElementById('shipCountdown');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'shipCountdown';
+      itemsEl.parentNode.insertBefore(bar, itemsEl);
+    }
+    bar.innerHTML = shipCountdownHtml(subtotal);
+  }
+  const checkoutBar = document.getElementById('checkoutShipCountdown');
+  if (checkoutBar) checkoutBar.innerHTML = shipCountdownHtml(subtotal);
 }
 
 function removeFromCart(productId) {
@@ -392,6 +400,7 @@ function renderCheckout() {
     linesEl.innerHTML = '<p class="text-gray-600">Your cart is empty. <a href="shop.html" class="text-forest font-semibold">Return to the shop</a>.</p>';
     summaryEl.innerHTML = '';
     if (squareTotalEl) squareTotalEl.textContent = '$0.00';
+    renderShipCountdown(0);
     return;
   }
   let retail = 0;
@@ -422,6 +431,7 @@ function renderCheckout() {
     <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
   `;
   if (squareTotalEl) squareTotalEl.textContent = money(grandTotal);
+  renderShipCountdown(due);
 }
 
 const catalog = { q: '', cat: 'All', sort: 'featured', price: 'all' };
