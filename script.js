@@ -132,16 +132,16 @@ function renderProductPage() {
           </div>
           <button type="button" class="ps-btn" onclick="addToCart('${product.id}', pageQty)">Add to cart</button>
           <ul class="ps-checks">
-            <li>Independently tested ≥99% purity</li>
-            <li>Certificate of Analysis available</li>
-            <li>Research use only — not for human or animal consumption</li>
+            <li>Independent third-party testing</li>
+            <li>Ships from Texas</li>
+            <li>Free shipping on orders over $250</li>
           </ul>
+          <p class="ps-fine"><strong>FOR RESEARCH PURPOSE ONLY.</strong> Not for human or animal consumption. Not FDA-approved.</p>
+          <a class="ps-back" href="shop.html">Back to shop</a>
         </div>
       </div>
-      <div class="ps-related">
-        <h2>Related peptides</h2>
-        <div class="ps-grid">${more.map(productCard).join('')}</div>
-      </div>
+      <div class="ps-section-head"><h2>Related</h2></div>
+      <div class="ps-grid">${more.map(productCard).join('')}</div>
     </div>
   `;
 }
@@ -155,111 +155,160 @@ function bumpQty(delta) {
 function addToCart(productId, qty) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product) return;
-  const existing = cart.find(i => i.id === productId);
-  if (existing) existing.qty += qty;
-  else cart.push({ id: productId, name: product.name, size: product.size, price: product.price, img: product.img, qty });
+  const add = Math.max(1, Number(qty) || 1);
+  const existing = cart.find(item => item.id === productId);
+  if (existing) { existing.qty += add; } else {
+    const { img, ...rest } = product;
+    cart.push({ ...rest, qty: add });
+  }
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   updateCartUI();
-  openCart();
-}
-
-function removeFromCart(productId) {
-  cart = cart.filter(i => i.id !== productId);
-  localStorage.setItem('ps_cart', JSON.stringify(cart));
-  updateCartUI();
-}
-
-function changeQty(productId, delta) {
-  const item = cart.find(i => i.id === productId);
-  if (!item) return;
-  item.qty = Math.max(1, item.qty + delta);
-  localStorage.setItem('ps_cart', JSON.stringify(cart));
-  updateCartUI();
+  const sidebar = document.getElementById('cartSidebar');
+  if (sidebar && sidebar.classList.contains('translate-x-full')) {
+    toggleCart();
+  }
 }
 
 function updateCartUI() {
-  const count = cart.reduce((s, i) => s + i.qty, 0);
-  const el = document.getElementById('cartCount');
-  if (el) el.textContent = count;
-  const list = document.getElementById('cartItems');
-  if (list) {
-    list.innerHTML = cart.length ? cart.map(item => `
-      <div class="ps-cart-item">
-        <img src="${esc(item.img)}" alt="">
-        <div>
-          <strong>${esc(item.name)}</strong>
-          <p class="ps-meta">${esc(item.size)} · ${money(lineUnit(item))}</p>
-          <div class="ps-qty">
-            <button type="button" onclick="changeQty('${item.id}', -1)">−</button>
-            <span>${item.qty}</span>
-            <button type="button" onclick="changeQty('${item.id}', 1)">+</button>
+  const countEl = document.getElementById('cartCount');
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  if (countEl) countEl.textContent = totalQty;
+  const itemsEl = document.getElementById('cartItems');
+  const subtotalEl = document.getElementById('cartSubtotal');
+  const totalEl = document.getElementById('cartTotal');
+  if (itemsEl) {
+    if (cart.length === 0) {
+      itemsEl.innerHTML = '<p class="text-gray-500 text-sm text-center py-8">Your cart is empty</p>';
+    } else {
+      itemsEl.innerHTML = cart.map(item => {
+        const unit = lineUnit(item);
+        const line = unit * item.qty;
+        const was = unit < item.price - 0.001 ? `<p class="text-xs text-gray-400 line-through">${money(item.price * item.qty)}</p>` : '';
+        return `
+        <div class="flex items-center justify-between gap-3 py-3 border-b border-gray-100">
+          <div>
+            <p class="font-medium text-sm text-gray-900">${item.name}</p>
+            <p class="text-xs text-gray-500">${item.size}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <button type="button" onclick="bumpCartQty('${item.id}', -1)" class="w-7 h-7 border border-gray-300 rounded text-sm" aria-label="Decrease quantity">−</button>
+              <span class="text-sm w-5 text-center">${item.qty}</span>
+              <button type="button" onclick="bumpCartQty('${item.id}', 1)" class="w-7 h-7 border border-gray-300 rounded text-sm" aria-label="Increase quantity">+</button>
+            </div>
           </div>
-        </div>
-        <button type="button" class="ps-remove" onclick="removeFromCart('${item.id}')">Remove</button>
-      </div>
-    `).join('') : '<p class="ps-empty">Your cart is empty.</p>';
+          <div class="text-right">${was}<p class="font-medium text-gray-900">${money(line)}</p><button onclick="removeFromCart('${item.id}')" class="text-xs text-red-600">Remove</button></div>
+        </div>`;
+      }).join('');
+    }
   }
-  const sub = document.getElementById('cartSubtotal');
-  if (sub) sub.textContent = money(cart.reduce((s, i) => s + lineUnit(i) * i.qty, 0));
+  let retail = 0;
+  let due = 0;
+  cart.forEach(item => {
+    retail += item.price * item.qty;
+    due += lineUnit(item) * item.qty;
+  });
+  if (subtotalEl) subtotalEl.textContent = money(due);
+  if (totalEl) totalEl.textContent = money(due);
+  renderCartSavings(retail, due);
+  renderShipCountdown(due);
+}
+
+function renderCartSavings(retail, due) {
+  const savings = retail - due;
+  document.querySelectorAll('#cartSidebar').forEach(function (sidebar) {
+    const anchor = sidebar.querySelector('#cartTotal');
+    if (!anchor || !anchor.parentElement || !anchor.parentElement.parentElement) return;
+    let line = sidebar.querySelector('.ps-cart-save');
+    if (!line) {
+      line = document.createElement('div');
+      line.className = 'ps-cart-save';
+      anchor.parentElement.parentElement.insertBefore(line, anchor.parentElement);
+    }
+    line.innerHTML = savings > 0.009 && appliedDesk
+      ? '<div class="flex justify-between mb-1 text-sm text-gray-500"><span>Listed</span><span>' + money(retail) + '</span></div>'
+        + '<div class="flex justify-between mb-2 text-sm text-forest"><span>' + esc(appliedDesk.label) + '</span><span>−' + money(savings) + '</span></div>'
+      : '';
+  });
+}
+
+function shipCountdownHtml(subtotal) {
+  const unlocked = subtotal > 250;
+  const leftCents = Math.max(0, 25001 - Math.round(subtotal * 100));
+  const left = leftCents / 100;
+  const pct = unlocked ? 100 : Math.min(100, (subtotal / 250.01) * 100);
+  const fee = getShippingCost(subtotal);
+  const message = subtotal <= 0
+    ? 'Free shipping on orders over $250'
+    : 'Add ' + money(left) + ' for free shipping';
+  const feeNote = unlocked || subtotal <= 0 ? '' : '<span class="ps-shipfee">Shipping ' + money(fee) + '</span>';
+  if (unlocked) {
+    return '<div class="ps-shipbar"><p>Free shipping unlocked</p><div class="ps-shiptrack"><span style="width:100%"></span></div></div>';
+  }
+  return '<div class="ps-shipbar"><p>' + message + '</p>' + feeNote + '<div class="ps-shiptrack"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
+}
+
+function renderShipCountdown(subtotal) {
+  const itemsEl = document.getElementById('cartItems');
+  if (itemsEl) {
+    let bar = document.getElementById('shipCountdown');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'shipCountdown';
+      itemsEl.parentNode.insertBefore(bar, itemsEl);
+    }
+    bar.innerHTML = shipCountdownHtml(subtotal);
+  }
+  const checkoutBar = document.getElementById('checkoutShipCountdown');
+  if (checkoutBar) checkoutBar.innerHTML = shipCountdownHtml(subtotal);
+}
+
+function bumpCartQty(productId, delta) {
+  const item = cart.find(function (entry) { return entry.id === productId; });
+  if (!item) return;
+  const next = item.qty + delta;
+  if (next < 1) {
+    removeFromCart(productId);
+    return;
+  }
+  item.qty = Math.min(99, next);
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
+  updateCartUI();
+  if (document.getElementById('checkoutApp')) renderCheckout();
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter(item => item.id !== productId);
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
+  updateCartUI();
+  if (document.getElementById('checkoutApp')) renderCheckout();
 }
 
 function toggleCart() {
-  const drawer = document.getElementById('cartDrawer');
-  if (drawer) drawer.classList.toggle('open');
+  const sidebar = document.getElementById('cartSidebar');
+  const overlay = document.getElementById('cartOverlay');
+  if (!sidebar) {
+    location.href = 'shop.html?cart=1';
+    return;
+  }
+  const isOpen = !sidebar.classList.contains('translate-x-full');
+  if (isOpen) { sidebar.classList.add('translate-x-full'); if (overlay) overlay.classList.add('hidden'); }
+  else { sidebar.classList.remove('translate-x-full'); if (overlay) overlay.classList.remove('hidden'); updateCartUI(); }
 }
 
-function openCart() {
-  const drawer = document.getElementById('cartDrawer');
-  if (drawer) drawer.classList.add('open');
-}
-
-function closeCart() {
-  const drawer = document.getElementById('cartDrawer');
-  if (drawer) drawer.classList.remove('open');
-}
-
-function showMore(id) {
-  window.location.href = 'product.html?id=' + id;
-}
-
-function initCatalog() {
-  const params = new URLSearchParams(window.location.search);
-  const q = params.get('q') || '';
-  const input = document.getElementById('shopSearch');
-  if (input) input.value = q;
-  renderProducts('allProducts', 0);
-}
-
-function catalogList() {
-  const q = (document.getElementById('shopSearch') || {}).value || '';
-  const term = q.trim().toLowerCase();
-  if (!term) return PRODUCTS.slice();
-  return PRODUCTS.filter(p => (p.name + ' ' + p.category + ' ' + p.size).toLowerCase().includes(term));
-}
-
-function openCatalogSearch() {
-  const pop = document.getElementById('psSearch');
-  if (pop) pop.classList.add('open');
-  const input = document.getElementById('headerSearch');
-  if (input) input.focus();
-}
-
-function closeCatalogSearch() {
-  const pop = document.getElementById('psSearch');
-  if (pop) pop.classList.remove('open');
-}
-
-function submitCatalogSearch(e) {
-  e.preventDefault();
-  const q = (document.getElementById('headerSearch') || {}).value || '';
-  window.location.href = 'shop.html?q=' + encodeURIComponent(q);
-}
-
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
+  const openCart = new URLSearchParams(location.search).get('cart') === '1';
+  loadSavedDesk();
   applyNadPhoto();
   checkAge();
+  renderProducts();
   updateCartUI();
-  loadSavedDesk();
+  if (openCart) {
+    const sidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('cartOverlay');
+    if (sidebar) {
+      sidebar.classList.remove('translate-x-full');
+      if (overlay) overlay.classList.remove('hidden');
+    }
+  }
   if (document.getElementById('shopSearch')) initCatalog();
   else if (document.getElementById('allProducts')) renderProducts('allProducts', 0);
   if (document.getElementById('productDetail')) renderProductPage();
@@ -278,6 +327,27 @@ function goCheckout() {
   localStorage.setItem('ps_cart', JSON.stringify(cart));
   window.location.href = 'checkout.html';
 }
+
+const CLIENT_PRICES = {
+  'retatrutide-10': 90,
+  'retatrutide-30': 210,
+  'nad-1000': 75,
+  'klow-80': 145,
+  'cjc-ipa': 80,
+  'ghk-cu-100': 40,
+  'mots-c-40': 64,
+  '5-amino-1mq': 40,
+  tesamorelin: 108,
+  dsip: 65,
+  'wolverine-20': 85,
+  epithalon: 45,
+  ipamorelin: 55,
+  glutathione: 45,
+  selank: 55,
+  semax: 60,
+  'kisspeptin-10': 75,
+  'bac-water': 5
+};
 
 const WELCOME_PRICES = {};
 PRODUCTS.forEach(p => {
@@ -386,15 +456,14 @@ async function applyDeskCode(inputId) {
       });
       const data = await res.json();
 
-      if (!res.ok || data.valid === false) {
+      if (!data.valid) {
         appliedDesk = null;
         sessionStorage.removeItem('ps_desk');
         refreshPrices();
-        setPromoNote(data.message || 'This welcome code has already been used with this email.');
+        setPromoNote(data.message || 'This welcome code has already been used with that email.');
         return;
       }
     } catch (err) {
-      console.error(err);
       setPromoNote('Could not verify the code. Please try again.');
       return;
     }
@@ -403,74 +472,263 @@ async function applyDeskCode(inputId) {
   appliedDesk = { code, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
   sessionStorage.setItem('ps_desk', code);
   refreshPrices();
-  setPromoNote(desk.label + ' applied. Prices updated.');
 }
 
 function clearDeskCode() {
   appliedDesk = null;
   sessionStorage.removeItem('ps_desk');
-  const input = document.getElementById('deskCode') || document.getElementById('shopPromo');
-  if (input) input.value = '';
+  cart.forEach(item => delete item.overridePrice);
+  localStorage.setItem('ps_cart', JSON.stringify(cart));
+  ['deskCode', 'shopPromo'].forEach(function (id) {
+    const input = document.getElementById(id);
+    if (input) input.value = '';
+  });
   refreshPrices();
-  setPromoNote('');
 }
 
 function lineUnit(item) {
-  if (appliedDesk && appliedDesk.override && item.overridePrice != null) return item.overridePrice;
-  if (appliedDesk && appliedDesk.prices && appliedDesk.prices[item.id] != null) return appliedDesk.prices[item.id];
-  return item.price;
+  if (appliedDesk && appliedDesk.override && item.overridePrice != null) {
+    return item.overridePrice;
+  }
+  if (!appliedDesk) return item.price;
+  const client = appliedDesk.prices && appliedDesk.prices[item.id];
+  return client != null ? client : item.price;
 }
 
 function renderCheckout() {
-  const lines = document.getElementById('checkoutLines');
-  const summary = document.getElementById('checkoutSummary');
-  if (!lines || !summary) return;
+  const linesEl = document.getElementById('checkoutLines');
+  const summaryEl = document.getElementById('checkoutSummary');
+  const deskEl = document.getElementById('deskStatus');
+  const squareTotalEl = document.getElementById('squarePayTotal');
+  if (!linesEl || !summaryEl) return;
+  if (!appliedDesk) {
+    const saved = sessionStorage.getItem('ps_desk');
+    if (saved && DESKS[saved]) {
+      const desk = DESKS[saved];
+      appliedDesk = { code: saved, label: desk.label, prices: desk.prices, override: desk.override, receiptCode: desk.receiptCode };
+    }
+  }
+  if (deskEl) {
+    deskEl.innerHTML = appliedDesk
+      ? `<p class="rounded-lg bg-green-50 text-forest px-3 py-3 text-sm">${appliedDesk.label} is applied. <button type="button" class="underline" onclick="clearDeskCode()">Remove</button></p>`
+      : '';
+  }
   if (!cart.length) {
-    lines.innerHTML = '<p class="ps-empty">Your cart is empty. <a href="shop.html">Continue shopping</a></p>';
-    summary.innerHTML = '';
-    const totalEl = document.getElementById('squarePayTotal');
-    if (totalEl) totalEl.textContent = '$0.00';
+    linesEl.innerHTML = '<p class="text-gray-600">Your cart is empty. <a href="shop.html" class="text-forest font-semibold">Return to the shop</a>.</p>';
+    summaryEl.innerHTML = '';
+    if (squareTotalEl) squareTotalEl.textContent = '$0.00';
+    renderShipCountdown(0);
     return;
   }
-  lines.innerHTML = cart.map(item => {
+  let retail = 0;
+  let due = 0;
+  linesEl.innerHTML = cart.map((item) => {
     const unit = lineUnit(item);
-    const was = unit < item.price - 0.001 ? `<span class="ps-was">${money(item.price)}</span> ` : '';
-    const overrideInput = (appliedDesk && appliedDesk.override)
-      ? `<input type="number" step="0.01" min="0" value="${unit}" onchange="updateOverridePrice('${item.id}', this.value)" class="w-20 border rounded px-1 py-0.5 text-sm">`
-      : money(unit);
-    return `<div class="flex justify-between items-start py-3 border-b">
-      <div>
-        <strong>${esc(item.name)}</strong>
-        <p class="ps-meta">${esc(item.size)} × ${item.qty}</p>
-      </div>
-      <div class="text-right">
-        ${was}${overrideInput}
-        <p class="font-semibold">${money(unit * item.qty)}</p>
-      </div>
+    retail += item.price * item.qty;
+    due += unit * item.qty;
+    const was = unit < item.price ? `<p class="text-xs text-gray-400 line-through">${money(item.price)}</p>` : '';
+    const priceInput = (appliedDesk && appliedDesk.override)
+      ? `<input type="number" step="0.01" min="0" value="${unit.toFixed(2)}" onchange="updateOverridePrice('${item.id}', this.value)" class="w-20 border border-gray-300 rounded px-1 py-0.5 text-sm text-right ml-2">`
+      : `<p class="font-semibold">${money(unit * item.qty)}</p>`;
+    return `<div class="flex items-center justify-between py-3 border-b border-gray-100">
+      <div><p class="font-medium">${item.name}</p><p class="text-xs text-gray-500">${item.size} × ${item.qty}</p></div>
+      <div class="text-right">${was}${priceInput}</div>
     </div>`;
   }).join('');
-
-  const subtotal = cart.reduce((s, i) => s + lineUnit(i) * i.qty, 0);
-  const delivery = (typeof getDeliveryCost === 'function') ? getDeliveryCost(subtotal) : getShippingCost(subtotal);
-  const total = subtotal + delivery;
-  const deliveryLabel = (typeof getDeliveryLabel === 'function') ? getDeliveryLabel() : 'Shipping';
-
-  summary.innerHTML = `
-    <div class="flex justify-between py-2"><span>Subtotal</span><span>${money(subtotal)}</span></div>
-    <div class="flex justify-between py-2"><span>${deliveryLabel}</span><span>${delivery === 0 ? 'Free' : money(delivery)}</span></div>
-    <div class="flex justify-between py-3 border-t font-bold text-lg"><span>Total</span><span>${money(total)}</span></div>
+  const savings = retail - due;
+  const delivery = (typeof getDeliveryCost === 'function') ? getDeliveryCost(due) : getShippingCost(due);
+  const grandTotal = due + delivery;
+  summaryEl.innerHTML = `
+    ${savings > 0 ? `<div class="flex justify-between text-sm text-gray-500"><span>Listed price</span><span>${money(retail)}</span></div>
+    <div class="flex justify-between text-sm text-forest"><span>Savings</span><span>−${money(savings)}</span></div>` : ''}
+    <div class="flex justify-between text-sm mt-2"><span>Subtotal</span><span>${money(due)}</span></div>
+    <div class="flex justify-between text-sm"><span>Delivery</span><span>${delivery === 0 ? 'Free' : money(delivery)}</span></div>
+    <div class="flex justify-between text-lg font-bold mt-2"><span>Total due</span><span>${money(grandTotal)}</span></div>
+    <p class="mt-4 text-sm text-gray-600">Review the total below, then click <strong>Pay now</strong> to pay with Square.</p>
+    <p class="mt-3 text-xs text-gray-500">Research use only. Not for human or animal consumption. Not FDA-approved. 21+.</p>
   `;
-  const totalEl = document.getElementById('squarePayTotal');
-  if (totalEl) totalEl.textContent = money(total);
+  if (squareTotalEl) squareTotalEl.textContent = money(grandTotal);
+  renderShipCountdown(due);
 }
 
-function openMobile() {
-  document.getElementById('psMobile').classList.add('open');
+const catalog = { q: '', cat: 'All', sort: 'featured', price: 'all' };
+
+function priceBand(price, band) {
+  if (band === 'u80') return price < 80;
+  if (band === 'mid') return price >= 80 && price <= 120;
+  if (band === 'high') return price > 120;
+  return true;
+}
+
+function catalogList() {
+  const q = catalog.q.trim().toLowerCase();
+  let list = PRODUCTS.filter(function (p) {
+    const hay = (p.name + ' ' + p.category + ' ' + p.size + ' ' + p.description).toLowerCase();
+    if (q && hay.indexOf(q) === -1) return false;
+    if (catalog.cat !== 'All' && p.category !== catalog.cat) return false;
+    if (!priceBand(lineUnit(p), catalog.price)) return false;
+    return true;
+  });
+  if (catalog.sort === 'name') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  if (catalog.sort === 'low') list.sort(function (a, b) { return lineUnit(a) - lineUnit(b); });
+  if (catalog.sort === 'high') list.sort(function (a, b) { return lineUnit(b) - lineUnit(a); });
+  return list;
+}
+
+function syncCatalogUrl() {
+  if (!document.getElementById('allProducts')) return;
+  const params = new URLSearchParams();
+  if (catalog.q) params.set('q', catalog.q);
+  if (catalog.cat !== 'All') params.set('cat', catalog.cat);
+  if (catalog.sort !== 'featured') params.set('sort', catalog.sort);
+  if (catalog.price !== 'all') params.set('price', catalog.price);
+  const qs = params.toString();
+  history.replaceState(null, '', qs ? ('shop.html?' + qs) : 'shop.html');
+}
+
+function chip(label, on, fn) {
+  return '<button type="button" class="ps-chip' + (on ? ' on' : '') + '" onclick="' + fn + '">' + label + '</button>';
+}
+
+function paintCatalog() {
+  const cats = ['All'].concat(PRODUCTS.map(function (p) { return p.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+  const catBox = document.getElementById('catFilters');
+  if (catBox) {
+    catBox.innerHTML = cats.map(function (c) {
+      return chip(esc(c), c === catalog.cat, "setCat('" + encodeURIComponent(c) + "')");
+    }).join('');
+  }
+  const priceBox = document.getElementById('priceFilters');
+  if (priceBox) {
+    const bands = [['all', 'Any price'], ['u80', 'Under $80'], ['mid', '$80–$120'], ['high', 'Over $120']];
+    priceBox.innerHTML = bands.map(function (b) {
+      return chip(b[1], catalog.price === b[0], "setPrice('" + b[0] + "')");
+    }).join('');
+  }
+  const sort = document.getElementById('sortSelect');
+  if (sort) sort.value = catalog.sort;
+  const input = document.getElementById('shopSearch');
+  if (input && input.value !== catalog.q) input.value = catalog.q;
+}
+
+function initCatalog() {
+  if (!document.getElementById('allProducts')) return;
+  const params = new URLSearchParams(location.search);
+  catalog.q = params.get('q') || '';
+  catalog.cat = params.get('cat') || 'All';
+  catalog.sort = params.get('sort') || 'featured';
+  catalog.price = params.get('price') || 'all';
+  const input = document.getElementById('shopSearch');
+  if (input && !input.dataset.bound) {
+    input.dataset.bound = '1';
+    input.addEventListener('input', function () {
+      catalog.q = input.value;
+      renderProducts('allProducts', 0);
+      syncCatalogUrl();
+    });
+  }
+  const sort = document.getElementById('sortSelect');
+  if (sort && !sort.dataset.bound) {
+    sort.dataset.bound = '1';
+    sort.addEventListener('change', function () {
+      catalog.sort = sort.value;
+      renderProducts('allProducts', 0);
+      syncCatalogUrl();
+    });
+  }
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+
+function setCat(cat) {
+  catalog.cat = decodeURIComponent(cat);
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+function setPrice(band) {
+  catalog.price = band;
+  paintCatalog();
+  renderProducts('allProducts', 0);
+  syncCatalogUrl();
+}
+
+function openCatalogSearch() {
+  const pop = document.getElementById('psSearch');
+  if (!pop) {
+    if (document.getElementById('shopSearch')) {
+      document.getElementById('shopSearch').focus();
+      return;
+    }
+    location.href = 'shop.html';
+    return;
+  }
+  pop.classList.add('open');
+  const input = document.getElementById('headerSearch');
+  if (input) { input.value = catalog.q || ''; input.focus(); }
+}
+function closeCatalogSearch() {
+  const pop = document.getElementById('psSearch');
+  if (pop) pop.classList.remove('open');
+}
+function submitCatalogSearch(event) {
+  event.preventDefault();
+  const input = document.getElementById('headerSearch');
+  const q = input ? input.value.trim() : '';
+  closeCatalogSearch();
+  if (document.getElementById('allProducts')) {
+    catalog.q = q;
+    const shopInput = document.getElementById('shopSearch');
+    if (shopInput) shopInput.value = q;
+    renderProducts('allProducts', 0);
+    syncCatalogUrl();
+    return;
+  }
+  location.href = q ? ('shop.html?q=' + encodeURIComponent(q)) : 'shop.html';
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeCatalogSearch(); closeQuick(); }
+});
+
+function showMore(id) {
+  const p = PRODUCTS.find(function (item) { return item.id === id; });
+  if (!p) return;
+  let modal = document.getElementById('psQuick');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'psQuick';
+    modal.className = 'ps-quick';
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeQuick(); });
+    document.body.appendChild(modal);
+  }
+  const src = esc(p.img);
+  modal.innerHTML =
+    '<div class="ps-quick-panel" role="dialog" aria-modal="true" aria-label="' + esc(p.name) + '">' +
+      '<button type="button" class="ps-quick-x" onclick="closeQuick()" aria-label="Close">&times;</button>' +
+      '<div class="ps-quick-copy">' +
+        '<p class="ps-eyebrow">' + esc(p.category) + '</p>' +
+        '<h2>' + esc(p.name) + '</h2>' +
+        '<p class="ps-quick-price">' + priceInner(p) + '</p>' +
+        '<p class="ps-meta">' + esc(p.size) + ' · ' + esc(p.purity) + ' purity</p>' +
+        '<p class="ps-desc">' + esc(p.description) + '</p>' +
+        '<p class="ps-fine"><strong>For research purpose only.</strong> Not for human or animal consumption. Not FDA-approved.</p>' +
+        '<ul class="ps-checks">' +
+          '<li>Independent third-party testing</li>' +
+          '<li>Ships from Texas</li>' +
+          '<li>Free shipping on orders over $250</li>' +
+        '</ul>' +
+        '<button type="button" class="ps-btn" onclick="closeQuick(); addToCart(\'' + p.id + '\', 1)">Add to cart</button>' +
+        '<a class="ps-back" href="product.html?id=' + p.id + '">View product</a>' +
+      '</div>' +
+      '<div class="ps-quick-media"><img src="' + src + '" alt="' + esc(p.name) + '" onerror="this.src=\'vial-nad.jpg\'"></div>' +
+    '</div>';
+  modal.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
-function closeMobile() {
-  document.getElementById('psMobile').classList.remove('open');
+function closeQuick() {
+  const modal = document.getElementById('psQuick');
+  if (modal) modal.classList.remove('open');
   document.body.style.overflow = '';
 }
-
