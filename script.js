@@ -293,11 +293,13 @@ const DESKS = {
   ASHLEY1218: { label: 'Ashley 20% Off', prices: CLIENT_20_PRICES },
   KRISTEN0220: { label: 'Kristen 20% Off', prices: CLIENT_20_PRICES },
   TAMMIE1218: { label: 'Tammie 20% Off', prices: CLIENT_20_PRICES },
+  ADRIANNA: { label: 'Adrianna 20% Off', prices: CLIENT_20_PRICES },
   WELCOME2027: { label: 'Welcome 15% Off', prices: WELCOME_PRICES },
   OVERRIDEASH: { label: 'ORAsh', override: true, receiptCode: 'ORAsh' },
   OVERRIDEKRIS: { label: 'ORKris', override: true, receiptCode: 'ORKris' },
   OVERRIDEPS: { label: 'ORps', override: true, receiptCode: 'ORps' },
-  OVERRIDETAM: { label: 'ORTam', override: true, receiptCode: 'ORTam' }
+  OVERRIDETAM: { label: 'ORTam', override: true, receiptCode: 'ORTam' },
+  OVERRIDEADRI: { label: 'ORAdri', override: true, receiptCode: 'ORAdri' }
 };
 
 let appliedDesk = null;
