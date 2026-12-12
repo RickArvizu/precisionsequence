@@ -319,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('productDetail')) renderProductPage();
   if (document.getElementById('checkoutApp')) renderCheckout();
   paintPromoNote();
+  if (window.psApply) window.psApply();
 });
 
 function goCheckout() {
@@ -445,7 +446,7 @@ async function applyDeskCode(inputId) {
   }
 
   if (code === 'WELCOME2027') {
-    const email = prompt('Enter the email address that received the WELCOME2027 code:');
+    const email = prompt(window.psT ? window.psT('Enter the email address that received the WELCOME2027 code:') : 'Enter the email address that received the WELCOME2027 code:');
     if (!email || !email.includes('@')) {
       setPromoNote('A valid email is required for the welcome code.');
       return;

@@ -292,13 +292,13 @@
       const amountCents = Math.round(amount * 100);
 
       if (amountCents < 50) {
-        alert('Please add items to your cart before paying.');
+        alert((window.psT||function(x){return x})('Please add items to your cart before paying.'));
         return;
       }
 
       const addr = getShippingAddress();
       if (!isAddressComplete(addr)) {
-        alert('Please complete all contact and address fields before paying.');
+        alert((window.psT||function(x){return x})('Please complete all contact and address fields before paying.'));
         return;
       }
 
@@ -306,7 +306,7 @@
       if (method === 'local') {
         const miles = parseFloat(document.getElementById('localMiles')?.value);
         if (!miles || miles > MAX_LOCAL_MILES) {
-          alert('Please calculate the distance for local drop-off first.');
+          alert((window.psT||function(x){return x})('Please calculate the distance for local drop-off first.'));
           return;
         }
       }
@@ -342,7 +342,7 @@
         promoCode = appliedDesk.receiptCode || appliedDesk.code;
       }
 
-      const confirmed = confirm(`Confirm payment of ${totalText} (includes delivery)?\n\nThis will open a Square checkout with this exact amount.`);
+      const confirmed = confirm(window.psConfirmPay ? window.psConfirmPay(totalText) : `Confirm payment of ${totalText} (includes delivery)?\n\nThis will open a Square checkout with this exact amount.`);
       if (!confirmed) return;
 
       const originalText = btn.textContent;
@@ -413,7 +413,7 @@
         if (window.focus && newWindow) newWindow.focus();
       } catch (err) {
         console.error(err);
-        alert('Could not create Square checkout. Please try again or contact support.\n\n' + (err.message || ''));
+        alert((window.psT||function(x){return x})('Could not create Square checkout. Please try again or contact support.') + '\n\n' + (err.message || ''));
       } finally {
         btn.textContent = originalText;
         btn.style.pointerEvents = '';
@@ -427,7 +427,8 @@
       }
     });
   </script>
-  <script src="script.js?v=20261209mots10"></script>
+  <script src="i18n.js?v=20261212lang"></script>
+  <script src="script.js?v=20261212lang"></script>
 
 </body>
 </html>
